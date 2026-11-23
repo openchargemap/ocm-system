@@ -12,6 +12,6 @@ jobs:
     - name: Setup .NET Core
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 8.0.x
+        dotnet-version: 11.0.x
     - name: Build with dotnet
       run: dotnet build Website\OCM.Web\OCM.Web.csproj --configuration Release
