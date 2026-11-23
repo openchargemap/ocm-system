@@ -238,16 +238,10 @@ namespace OCM.API.Common
                 return Model.Extensions.User.FromDataModel(reg.User);
             }
 
-            // otherwise, the primary key of a write enabled registered application acts on behalf of the app owner
-            var key = apiKey.ToLower();
-            var app = dataModel.RegisteredApplications.Include(a => a.User).FirstOrDefault(a => a.PrimaryApikey == key);
-
-            if (app != null && app.IsEnabled && app.IsWriteEnabled && app.User != null)
-            {
-                return Model.Extensions.User.FromDataModel(app.User);
-            }
-
-            // api key invalid or not write enabled
+            // A registered application's primary API key must never resolve to a user: app keys are
+            // public (embedded in the website, map and mobile apps), so acting as the app owner would
+            // attribute every submission sent with that key to the owner, take precedence over the
+            // submitter's own JWT, and let anyone edit with the owner's permissions.
             return null;
         }
         public void AddReputationPoints(int userId, int amount)
