@@ -23,7 +23,8 @@ namespace OCM.API.Common.Model
     }
 
     /// <summary>
-    /// Summary of the parking spaces at a POI, based on the OCPI 2.3.0 Parking object. Any null value means unknown
+    /// Summary of the parking spaces at a POI, based on the OCPI 2.3.0 Parking object. Any null value means unknown.
+    /// Describes the spaces rather than the chargers, e.g. whether a vehicle towing a trailer can pull through without reversing
     /// </summary>
     public class Parking
     {
