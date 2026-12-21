@@ -114,6 +114,7 @@ namespace OCM.API.Common
             poi.DateLastStatusUpdate = null;
 
             poi.DatePlanned = null;
+            poi.Parking = null;
             poi.UUID = null;
 
             foreach (var conn in poi.Connections)
@@ -345,6 +346,11 @@ namespace OCM.API.Common
             if (filter.LevelIDs?.Any() == true)
             {
                 poiList = poiList.Where(c => c.ConnectionInfos.Any(conn => conn.LevelTypeId != null && filter.LevelIDs.Contains((int)conn.LevelTypeId)));
+            }
+
+            if (filter.DriveThrough != null)
+            {
+                poiList = poiList.Where(c => c.ParkingDriveThrough == filter.DriveThrough);
             }
 
             if (filter.HasMedia != null)
@@ -1058,6 +1064,9 @@ namespace OCM.API.Common
             dataPOI.GeneralComments = simplePOI.GeneralComments;
             dataPOI.DatePlanned = simplePOI.DatePlanned;
             dataPOI.UsageCost = simplePOI.UsageCost;
+
+            //if no parking info is supplied keep the existing values, so edits from clients which don't support it can't remove it
+            if (simplePOI.Parking != null) Model.Extensions.Parking.ToDataModel(simplePOI.Parking, dataPOI);
 
             if (simplePOI.DateLastStatusUpdate != null)
             {

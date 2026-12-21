@@ -34,6 +34,12 @@ namespace OCM.Core.Data
         public int? SubmissionStatusTypeId { get; set; }
         public string UsageCost { get; set; }
         public short? LevelOfDetail { get; set; }
+        public bool? ParkingDriveThrough { get; set; }
+        public int? ParkingDriveThroughSpaces { get; set; }
+        public int? ParkingVehicleTypes { get; set; }
+        public int? ParkingMaxVehicleLengthCm { get; set; }
+        public string ParkingDirection { get; set; }
+        public DateTime? ParkingDateLastConfirmed { get; set; }
 
         public virtual AddressInfo AddressInfo { get; set; }
         public virtual DataProvider DataProvider { get; set; }

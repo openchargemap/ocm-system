@@ -93,6 +93,12 @@ namespace OCM.API.Common
          public bool? HasMedia { get; set; }
         public bool? HasComment { get; set; }
         public bool? HasCheckins { get; set; }
+
+        /// <summary>
+        /// if true, only POIs known to have drive through parking, if false only POIs known to have none
+        /// </summary>
+        public bool? DriveThrough { get; set; }
+
         /// <summary>
         /// list of (lat,lng) points to search along (route etc)
         /// </summary>
@@ -224,6 +230,7 @@ namespace OCM.API.Common
             if (!String.IsNullOrEmpty(requestParams["hasmedia"])) settings.HasMedia = ParseBoolNullable(requestParams["hasmedia"]);
             if (!String.IsNullOrEmpty(requestParams["hascomment"])) settings.HasComment = ParseBoolNullable(requestParams["hascomment"]);
             if (!String.IsNullOrEmpty(requestParams["hascheckins"])) settings.HasCheckins = ParseBoolNullable(requestParams["hascheckins"]);
+            if (!String.IsNullOrEmpty(requestParams["drivethrough"])) settings.DriveThrough = ParseBoolNullable(requestParams["drivethrough"]);
             if (!String.IsNullOrEmpty(requestParams["dataprovidername"])) settings.DataProviderName = ParseString(requestParams["dataprovidername"]);
             if (!String.IsNullOrEmpty(requestParams["locationtitle"])) settings.LocationTitle = ParseString(requestParams["locationtitle"]);
             if (!String.IsNullOrEmpty(requestParams["address"])) settings.Address = ParseString(requestParams["address"]);
@@ -339,6 +346,7 @@ namespace OCM.API.Common
                 if (HasMedia != null) key += ":hasmedia:" + HasMedia.ToString();
                 if (HasComment != null) key += ":hascomment:" + HasComment.ToString();
                 if (HasCheckins != null) key += ":hascheckins:" + HasCheckins.ToString();
+                if (DriveThrough != null) key += ":drivethrough:" + DriveThrough.ToString();
                 if (Polyline != null) key += ":polyline:" + Polyline.GetHashCode().ToString();
                 if (Polygon != null) key += ":polygon:" + Polygon.GetHashCode().ToString();
                 if (BoundingBox != null) key += ":boundingbox:" + BoundingBox.GetHashCode().ToString();
