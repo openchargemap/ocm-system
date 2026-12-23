@@ -1,11 +1,23 @@
 ﻿using System;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace OCM.Core.Util
 {
     public class SecurityHelper
     {
+        // The domain is limited to letters, digits, hyphens and dots, so that query string or header syntax
+        // cannot be appended to an otherwise genuine address (EmailAddressAttribute and MailAddress both allow that).
+        private static readonly Regex EmailAddressFormat = new Regex(
+            @"^[^@\s\p{C},;:<>()\[\]\\""]+@[\p{L}\p{M}\p{N}-]+(\.[\p{L}\p{M}\p{N}-]+)+\z",
+            RegexOptions.CultureInvariant);
+
+        public static bool IsValidEmailAddress(string email)
+        {
+            return email != null && EmailAddressFormat.IsMatch(email);
+        }
+
         public static string GetGravatarURLFromEmailAddress(string email)
         {
             if (email == null) email = "";

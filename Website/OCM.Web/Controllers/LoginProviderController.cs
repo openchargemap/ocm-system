@@ -47,16 +47,6 @@ namespace OCM.MVC.Controllers
         #region Login Workflow Handlers
 
 
-        private string ComputePayloadSig(string secret, string payload)
-        {
-            // from : https://github.com/laktak/discourse-sso/blob/master/src/Handler.cs
-            using (var hashAlg = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(secret)))
-            {
-                var hash = hashAlg.ComputeHash(Encoding.UTF8.GetBytes(payload));
-                return string.Join("", hash.Select(b => String.Format("{0:x2}", b)));
-            }
-        }
-
         [Authorize(Roles = "StandardUser")]
         public ActionResult CommunitySSO(string sso, string sig)
         {
@@ -65,7 +55,7 @@ namespace OCM.MVC.Controllers
 
             var secret = ConfigurationManager.AppSettings["CommunitySSOSecret"];
 
-            var computedSig = ComputePayloadSig(secret, sso);
+            var computedSig = OCM.Core.Util.DiscourseSSO.ComputeSignature(secret, sso);
 
             if (sig != computedSig)
             {
@@ -82,16 +72,9 @@ namespace OCM.MVC.Controllers
                 var userManager = new UserManager();
                 var user = userManager.GetUser((int)UserID);
 
-                // create payload, base64 encode & url encode
-                string returnPayload = $"nonce={nonce}&email={user.EmailAddress}&require_activation=true&external_id={user.ID}&username={user.Username}";
-
-                string base64Payload = Convert.ToBase64String(Encoding.UTF8.GetBytes(returnPayload));
-                string urlEncodedPayload = Uri.EscapeUriString(base64Payload);
-                string returnSig = ComputePayloadSig(secret, urlEncodedPayload);
-
                 // send auth request back to Discourse
-                string redirectTo = $"{ConfigurationManager.AppSettings["CommunityUrl"]}/session/sso_login?sso={urlEncodedPayload}&sig={returnSig}";
-                return Redirect(redirectTo);
+                string signedQuery = OCM.Core.Util.DiscourseSSO.CreateSignedQuery(secret, nonce, user.ID, user.EmailAddress, user.Username);
+                return Redirect($"{ConfigurationManager.AppSettings["CommunityUrl"]}/session/sso_login?{signedQuery}");
 
             }
             else

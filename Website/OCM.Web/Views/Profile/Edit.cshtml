@@ -9,10 +9,10 @@
 
 <h2>Edit Your Profile</h2>
 
-@if (TempData["UpdatedFailed"] != null && (bool)TempData["UpdatedFailed"] == true)
+@if (TempData["UpdateFailed"] != null && (bool)TempData["UpdateFailed"] == true)
 {
     <p class="alert alert-danger">
-        Warning: Your profile update failed. You cannot change your email address to match that of another registered user. If you are seeing this message please contact us to help fix your account details.
+        Warning: Your profile update failed. Please check that your email address is valid. You cannot change your email address to match that of another registered user. If you are seeing this message please contact us to help fix your account details.
     </p>
 }
 
