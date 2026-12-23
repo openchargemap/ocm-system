@@ -157,6 +157,11 @@ namespace OCM.API.Common
         public User RegisterNewUser(API.Common.Model.RegistrationModel model)
         {
             model.EmailAddress = model.EmailAddress.Trim().ToLower();
+            if (!OCM.Core.Util.SecurityHelper.IsValidEmailAddress(model.EmailAddress))
+            {
+                return null;
+            }
+
             var existingUser = dataModel.Users.FirstOrDefault(u => u.EmailAddress.ToLower() == model.EmailAddress.ToLower().Trim());
             if (existingUser != null)
             {
@@ -315,8 +320,15 @@ namespace OCM.API.Common
                                 //cannot proceed with update, email required as user name for login
                                 return false;
                             }
+                            updatedProfile.EmailAddress = updatedProfile.EmailAddress?.Trim();
+
                             if (userData.EmailAddress != updatedProfile.EmailAddress && !string.IsNullOrWhiteSpace(updatedProfile.EmailAddress))
                             {
+                                if (!OCM.Core.Util.SecurityHelper.IsValidEmailAddress(updatedProfile.EmailAddress))
+                                {
+                                    return false;
+                                }
+
                                 //ensure email address is not in use by another account before changing
                                 if (dataModel.Users.Any(e => e.Id != userData.Id && e.EmailAddress != null && e.EmailAddress.Trim().ToLower() == updatedProfile.EmailAddress.ToLower().Trim()))
                                 {
