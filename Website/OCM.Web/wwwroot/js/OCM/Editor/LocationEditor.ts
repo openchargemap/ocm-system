@@ -374,10 +374,11 @@ class LocationEditor {
         for (var i = 0; i < poiList.length; i++) {
             var poi = poiList[i];
             var url = "https://openchargemap.org/poi/details/" + poi.ID;
+            var title = $("<div>").text(poi.AddressInfo.Title).html(); // encoded for use in html
             if (poi.ID === poiId) {
-                output += "<li>OCM-" + poi.ID + " : " + poi.AddressInfo.Title + " <span class='badge text-bg-info'>Being Edited</span></li>";
+                output += "<li>OCM-" + poi.ID + " : " + title + " <span class='badge text-bg-info'>Being Edited</span></li>";
             } else {
-                output += "<li><a target='_blank' href=\"" + url + "\">OCM-" + poi.ID + " : " + poi.AddressInfo.Title + "</a> (" + (Math.round(poi.AddressInfo.Distance * 10) / 10) + " Miles)</li>";
+                output += "<li><a target='_blank' href=\"" + url + "\">OCM-" + poi.ID + " : " + title + "</a> (" + (Math.round(poi.AddressInfo.Distance * 10) / 10) + " Miles)</li>";
             }
         }
 

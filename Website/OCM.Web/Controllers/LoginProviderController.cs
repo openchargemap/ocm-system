@@ -146,8 +146,8 @@ namespace OCM.MVC.Controllers
                 //sign in user
                 PerformCoreLogin(user);
 
-                //proceed to password change
-                TempData["IsCurrentPasswordRequired"] = false;
+                //proceed to password change, the current password is not required for this user until they have set a new one
+                Session.SetInt32(ProfileController.PasswordResetUserSessionKey, user.ID);
 
                 return RedirectToAction("ChangePassword", "Profile");
             }

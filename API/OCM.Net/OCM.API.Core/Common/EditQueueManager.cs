@@ -17,6 +17,11 @@ namespace OCM.API.Common
         public const string RevertedCommentPrefix = "[Reverted]";
 
         /// <summary>
+        /// Most items returned by one edit queue query, each item is expensive to load
+        /// </summary>
+        public const int MaxEditQueueResults = 200;
+
+        /// <summary>
         /// True if this edit has already been reverted by an administrator
         /// </summary>
         /// <param name="item"></param>
@@ -149,7 +154,9 @@ namespace OCM.API.Common
 
         public async Task<List<Model.EditQueueItem>> GetEditQueueItems(EditQueueFilter filter)
         {
-            var sourceList =
+            var maxResults = Math.Clamp(filter.MaxResults, 0, MaxEditQueueResults);
+
+            var sourceQuery =
                 DataModel.EditQueueItems.Where(
                     i => (
                         (filter.ID == null || (filter.ID != null && i.EntityId == filter.ID))
@@ -158,18 +165,31 @@ namespace OCM.API.Common
                         && (filter.DateFrom == null || (filter.DateFrom != null && i.DateSubmitted >= filter.DateFrom))
                         && (filter.DateTo == null || (filter.DateTo != null && i.DateSubmitted <= filter.DateTo))
                         && (filter.ShowEditsOnly == false || (filter.ShowEditsOnly == true && i.PreviousData != null))
-                        )).OrderByDescending(e => e.DateSubmitted).ToList();
+                        )).OrderByDescending(e => e.DateSubmitted).ThenByDescending(e => e.Id);
 
             var cpManager = new POIManager();
             var outputList = new List<Model.EditQueueItem>();
 
-            //perform object level differencing on json contents of edit queue items (very expensive), used to get summary and count of differences per item
-            foreach (var editQueueItem in sourceList)
+            //perform object level differencing on json contents of edit queue items (very expensive), used to get summary and count of differences per item.
+            //items are loaded in batches so that we only process enough of them to fill the results
+            var maxItemsToCheck = maxResults * 5;
+            var batchSize = Math.Min(maxResults, 50);
+
+            for (int checkedItems = 0; checkedItems < maxItemsToCheck && outputList.Count < maxResults; checkedItems += batchSize)
             {
-                outputList.Add(await GetItemWithDifferences(editQueueItem, cpManager, false));
+                var batch = sourceQuery.Skip(checkedItems).Take(batchSize).ToList();
+
+                foreach (var editQueueItem in batch)
+                {
+                    var item = await GetItemWithDifferences(editQueueItem, cpManager, false);
+                    if (item.Differences.Count >= filter.MinimumDifferences) outputList.Add(item);
+                    if (outputList.Count == maxResults) break;
+                }
+
+                if (batch.Count < batchSize) break;
             }
 
-            return outputList.Where(i => i.Differences.Count >= filter.MinimumDifferences).Take(filter.MaxResults).ToList();
+            return outputList;
         }
 
         /// <summary>
@@ -325,10 +345,11 @@ namespace OCM.API.Common
                     var userProfile = new UserManager().GetUser(userId);
                     if (userProfile != null && !UserManager.IsUserEditingBlocked(userProfile))
                     {
-                        if (UserManager.HasUserPermission(userProfile, editPOI.AddressInfo.CountryID, PermissionLevel.Editor))
-                        {
-                            hasEditPermission = true;
-                        }
+                        //the existing POI may be in a different country to the proposed version, in which case approving the edit requires permission for both
+                        var existingCountryId = DataModel.ChargePoints.Where(p => p.Id == queueItem.EntityId).Select(p => (int?)p.AddressInfo.CountryId).FirstOrDefault();
+
+                        hasEditPermission = UserManager.HasUserPermission(userProfile, existingCountryId ?? editPOI.AddressInfo.CountryID, PermissionLevel.Editor)
+                            && (!publishEdit || UserManager.HasUserPermission(userProfile, editPOI.AddressInfo.CountryID, PermissionLevel.Editor));
                     }
 
                     //processing a POI add/edit

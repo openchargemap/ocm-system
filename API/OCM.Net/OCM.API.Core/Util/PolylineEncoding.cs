@@ -154,9 +154,26 @@ namespace OCM.Core.Util
         {
             var factory = GetGeometryFactoryEx();
             //helps make polygon shell counter clockwise
-            LineString polyLine = factory.CreateLineString(points.Select(p => new Coordinate((double)p.Longitude, (double)p.Latitude)).ToArray());
+            var coordinates = points.Select(p => new Coordinate((double)p.Longitude, (double)p.Latitude)).ToArray();
 
-            var searchPolygon = polyLine.Buffer(distanceKM / 2 / 100, points.Count) as Polygon;
+            //points which make no difference to the simplified result below are removed first, as each one adds to the cost of the buffer
+            coordinates = NetTopologySuite.Simplify.DouglasPeuckerLineSimplifier.Simplify(coordinates, 0.001);
+
+            //number of segments used to approximate each quarter circle. This must not depend on the number of points or the cost increases sharply for long routes
+            const int quadrantSegments = 8;
+
+            //the cost of a buffer also increases sharply where a line passes close to itself, so buffer short sections of the line then merge them
+            const int sectionLength = 20;
+
+            var sections = new List<Geometry>();
+            for (int start = 0; start == 0 || start < coordinates.Length - 1; start += sectionLength)
+            {
+                //each section begins at the point where the previous one ended
+                var section = factory.CreateLineString(coordinates.Skip(start).Take(sectionLength + 1).ToArray());
+                sections.Add(section.Buffer(distanceKM / 2 / 100, quadrantSegments));
+            }
+
+            var searchPolygon = NetTopologySuite.Operation.Union.CascadedPolygonUnion.Union(sections) as Polygon;
             searchPolygon = NetTopologySuite.Simplify.TopologyPreservingSimplifier.Simplify(searchPolygon, 0.001) as Polygon;
 
             return searchPolygon;

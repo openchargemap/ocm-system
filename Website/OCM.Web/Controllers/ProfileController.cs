@@ -124,34 +124,45 @@ namespace OCM.MVC.Controllers
         [Authorize(Roles = "StandardUser")]
         public ActionResult ChangePassword()
         {
-            bool requireCurrentPassword = true;
+            return View(new PasswordChangeModel { IsCurrentPasswordRequired = IsCurrentPasswordRequired(new UserManager()) });
+        }
 
-            var userManager = new UserManager();
-            //allow user to set a new password without confirming old one if they haven't set a password yet
-            if (!userManager.HasPassword((int)UserID))
-            {
-                requireCurrentPassword = false;
-            }
+        /// <summary>
+        /// Session value holding the ID of a user who has followed a valid password reset link
+        /// </summary>
+        public const string PasswordResetUserSessionKey = "PasswordResetUserID";
 
-            if (TempData["IsCurrentPasswordRequired"] != null && (bool)TempData["IsCurrentPasswordRequired"] == false)
-            {
-                requireCurrentPassword = false;
-            }
-            return View(new PasswordChangeModel { IsCurrentPasswordRequired = requireCurrentPassword });
+        /// <summary>
+        /// A new password can be set without confirming the old one if the user hasn't set a password yet, or has just followed a password reset link
+        /// </summary>
+        private bool IsCurrentPasswordRequired(UserManager userManager)
+        {
+            return userManager.HasPassword((int)UserID) && Session.GetInt32(PasswordResetUserSessionKey) != UserID;
         }
 
         [Authorize(Roles = "StandardUser"), HttpPost, ValidateAntiForgeryToken]
         public ActionResult ChangePassword(API.Common.Model.PasswordChangeModel model)
         {
+            var userManager = new UserManager();
+
+            //decided here rather than by the submitted form
+            ModelState.Remove(nameof(model.IsCurrentPasswordRequired));
+            model.IsCurrentPasswordRequired = IsCurrentPasswordRequired(userManager);
+
             if (ModelState.IsValid)
             {
-                var passwordChanged = new UserManager().SetNewPassword((int)UserID, model);
+                var passwordChanged = userManager.SetNewPassword((int)UserID, model, model.IsCurrentPasswordRequired);
 
                 model.PasswordResetFailed = !passwordChanged;
 
                 if (passwordChanged)
                 {
                     model.PasswordResetCompleted = true;
+                    Session.Remove(PasswordResetUserSessionKey);
+
+                    //the password change replaced the session token
+                    LoginProviderController.UpdateCookie(HttpContext, "OCMSessionToken", userManager.GetUser((int)UserID).CurrentSessionToken);
+
                     return RedirectToAction("Index", "Profile");
                 }
             }

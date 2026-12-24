@@ -77,14 +77,22 @@ namespace OCM.API.Web.Standard.Controllers
             {
                 var content = $"<meta http-equiv='refresh' content = '0;url=https://openchargemap.org/poi/details/{poi.ID}' />";
 
-                content += $"<meta property='og: title' content='{poi.AddressInfo.Title} - OCM-{poi.ID}'>";
+                // only show content which has been published, the location page decides what to show for anything else
+                if (poi.SubmissionStatusTypeID != (int)StandardSubmissionStatusTypes.Submitted_Published && poi.SubmissionStatusTypeID != (int)StandardSubmissionStatusTypes.Imported_Published)
+                {
+                    return base.Content(content, "text/html");
+                }
+
+                var title = WebUtility.HtmlEncode(poi.AddressInfo.Title);
+
+                content += $"<meta property='og: title' content='{title} - OCM-{poi.ID}'>";
 
                 if (poi.MediaItems != null && poi.MediaItems.Any())
                 {
-                    content += $"<meta property = 'og:image' content = '{poi.MediaItems[0].ItemThumbnailURL}' >";
+                    content += $"<meta property = 'og:image' content = '{WebUtility.HtmlEncode(poi.MediaItems[0].ItemThumbnailURL)}' >";
                 }
 
-                content += $"<h1>{poi.AddressInfo.Title} - OCM-{poi.ID}</h1>";
+                content += $"<h1>{title} - OCM-{poi.ID}</h1>";
 
                 return base.Content(content, "text/html");
 
