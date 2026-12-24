@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Html;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
@@ -6,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Mail;
+using System.Text.RegularExpressions;
 
 namespace OCM.API.Common
 {
@@ -114,6 +116,12 @@ namespace OCM.API.Common
             return exePath.Replace("file:\\", "");
         }
 
+        /// <summary>
+        /// Prepare the subject and HTML message body for a notification
+        /// </summary>
+        /// <param name="notificationType"></param>
+        /// <param name="templateParams">Values for the template placeholders. Values are HTML encoded in the message body
+        /// unless supplied as IHtmlContent (e.g. HtmlString), which should only be used where user submitted content is already encoded.</param>
         public void PrepareNotification(NotificationType notificationType, Hashtable templateParams)
         {
             string templateFolder = "";
@@ -146,10 +154,15 @@ namespace OCM.API.Common
                         if (templateParams[key] != null)
                         {
                             Subject = Subject.Replace("{" + key + "}", templateParams[key].ToString());
-                            MessageBody = MessageBody.Replace("{" + key + "}", templateParams[key].ToString());
+
+                            string bodyValue = templateParams[key] is IHtmlContent ? templateParams[key].ToString() : WebUtility.HtmlEncode(templateParams[key].ToString());
+                            MessageBody = MessageBody.Replace("{" + key + "}", bodyValue);
                         }
                     }
                 }
+
+                // MailMessage rejects subjects containing line breaks, which submitted values such as comments can include
+                Subject = Regex.Replace(Subject, @"[\r\n]+", " ");
             }
             else
             {

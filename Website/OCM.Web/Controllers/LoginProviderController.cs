@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OCM.API.Common;
 using OCM.Core.Data;
+using OCM.Core.Util;
 using System;
 using System.Configuration;
 using System.Linq;
@@ -22,19 +23,7 @@ namespace OCM.MVC.Controllers
                 context.Response.Cookies.Delete(cookieName);
             }
 
-            context.Response.Cookies.Append(cookieName, cookieValue, new CookieOptions { Expires = DateTime.Now.AddMonths(2) });
-        }
-
-        public static string GetCookie(HttpRequest request, string cookieName)
-        {
-            if (request.Cookies.Keys.Contains(cookieName))
-            {
-                return request.Cookies[cookieName];
-            }
-            else
-            {
-                return "";
-            }
+            context.Response.Cookies.Append(cookieName, cookieValue, new CookieOptions { Expires = DateTime.Now.AddMonths(2), HttpOnly = true });
         }
 
         public static void ClearCookie(HttpResponse response, string cookieName, string cookieValue)
@@ -290,6 +279,12 @@ namespace OCM.MVC.Controllers
 
         public ActionResult Index(string _mode, bool? _forceLogin, string _redirectURL, string oauth_token, string denied)
         {
+            //ignore requests to return to a different site
+            if (!RedirectUrlValidator.IsAllowed(_redirectURL, Request.Host.Value))
+            {
+                _redirectURL = null;
+            }
+
             //preserve url we're returning to after sign in
             if (!String.IsNullOrEmpty(_redirectURL))
             {
@@ -365,14 +360,15 @@ namespace OCM.MVC.Controllers
                     return Redirect(returnURL);
                 }*/
 
-                if (!String.IsNullOrEmpty(Session.GetString("_redirectURL")))
+                string returnURL = Session.GetString("_redirectURL");
+
+                if (RedirectUrlValidator.IsAllowed(returnURL, Request.Host.Value))
                 {
-                    string returnURL = Session.GetString("_redirectURL");
                     return Redirect(returnURL);
                 }
                 else
                 {
-                    //nowhere specified to redirect to, redirect to home page
+                    //nowhere (valid) specified to redirect to, redirect to home page
                     return RedirectToAction("Index", "Home");
                 }
             }
@@ -398,30 +394,6 @@ namespace OCM.MVC.Controllers
             if (UserManager.IsUserAdministrator(userDetails))
             {
                 session.SetString("IsAdministrator", "true");
-            }
-        }
-
-        public ActionResult AppLogin(bool? redirectWithToken)
-        {
-            if (redirectWithToken == true)
-            {
-                var IdentityProvider = GetCookie(Request, "IdentityProvider");
-                var Identifier = GetCookie(Request, "Identifier");
-                var Username = GetCookie(Request, "Username");
-                var SessionToken = GetCookie(Request, "OCMSessionToken");
-                var Permissions = GetCookie(Request, "Permissions");
-
-                return RedirectToAction("AppLogin", new
-                {
-                    IdentityProvider = IdentityProvider,
-                    Identifier = Identifier,
-                    OCMSessionToken = SessionToken,
-                    Permissions = Permissions
-                });
-            }
-            else
-            {
-                return View();
             }
         }
 

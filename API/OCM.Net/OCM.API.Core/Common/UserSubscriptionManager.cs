@@ -1,10 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Html;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using OCM.API.Common.Model;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 
 namespace OCM.API.Common
@@ -91,19 +93,27 @@ namespace OCM.API.Common
             }
         }
 
-        public Model.UserSubscription UpdateUserSubscription(Model.UserSubscription subscription)
+        /// <summary>
+        /// Create or update a subscription belonging to the given user
+        /// </summary>
+        /// <param name="userId">The user who owns the subscription</param>
+        /// <param name="subscription">Submitted details. The UserID on this object is client supplied and is ignored</param>
+        /// <returns>The updated subscription, or null if the user has no such subscription</returns>
+        public Model.UserSubscription UpdateUserSubscription(int userId, Model.UserSubscription subscription)
         {
             var dataModel = new OCM.Core.Data.OCMEntities();
             Core.Data.UserSubscription update = new Core.Data.UserSubscription();
             if (subscription.ID > 0)
             {
                 //edit
-                update = dataModel.UserSubscriptions.FirstOrDefault(u => u.Id == subscription.ID && u.UserId == subscription.UserID);
+                update = dataModel.UserSubscriptions.FirstOrDefault(u => u.Id == subscription.ID && u.UserId == userId);
+
+                if (update == null) return null;
             }
             else
             {
                 //new item
-                update.User = dataModel.Users.FirstOrDefault(u => u.Id == subscription.UserID);
+                update.User = dataModel.Users.FirstOrDefault(u => u.Id == userId);
                 update.DateCreated = DateTime.UtcNow;
                 update.DateLastNotified = update.DateCreated;
             }
@@ -497,6 +507,10 @@ namespace OCM.API.Common
             return allMatches;
         }
 
+        /// <summary>
+        /// Build the HTML summary of matches shown on the website and sent in notification emails. The result is output
+        /// without further encoding, so all submitted values (titles, addresses, comments, usernames etc) must be encoded here.
+        /// </summary>
         public string GetSubscriptionMatchHTMLSummary(SubscriptionMatchGroup subscriptionResults)
         {
             int maxItemsShown = 20;
@@ -529,7 +543,7 @@ namespace OCM.API.Common
                         foreach (var i in match.ItemList)
                         {
                             var r = (Core.Data.UserChargingRequest)i.Item;
-                            summaryHTML += "<div class='result'><blockquote>" + r.Comment + "</blockquote><p>" + (r.User != null ? r.User.Username : "(Anonymous)") + " - " + r.DateCreated.ToShortDateString() + "</p></div>";
+                            summaryHTML += "<div class='result'><blockquote>" + WebUtility.HtmlEncode(r.Comment) + "</blockquote><p>" + WebUtility.HtmlEncode(r.User != null ? r.User.Username : "(Anonymous)") + " - " + r.DateCreated.ToShortDateString() + "</p></div>";
                         }
                     }
 
@@ -539,7 +553,7 @@ namespace OCM.API.Common
                         foreach (var i in match.ItemList)
                         {
                             var r = (Core.Data.UserChargingRequest)i.Item;
-                            summaryHTML += "<div class='result'><blockquote>" + r.Comment + "</blockquote><p>" + (r.User != null ? r.User.Username : "(Anonymous)") + " - " + r.DateCreated.ToShortDateString() + "</p></div>";
+                            summaryHTML += "<div class='result'><blockquote>" + WebUtility.HtmlEncode(r.Comment) + "</blockquote><p>" + WebUtility.HtmlEncode(r.User != null ? r.User.Username : "(Anonymous)") + " - " + r.DateCreated.ToShortDateString() + "</p></div>";
                         }
                     }
 
@@ -551,7 +565,7 @@ namespace OCM.API.Common
                         {
                             var item = (Core.Data.EditQueueItem)i.Item;
                             var poi = (ChargePoint)i.POI;
-                            summaryHTML += "<li>OCM-" + poi.ID + ": " + poi.AddressInfo.Title + " : " + poi.AddressInfo.ToString().Replace(",", ", ") + " <a href='" + siteUrl + "/poi/details/" + poi.ID + "'>" + poiLinkText + "</a></li>";
+                            summaryHTML += "<li>OCM-" + poi.ID + ": " + WebUtility.HtmlEncode(poi.AddressInfo.Title + " : " + poi.AddressInfo.ToString().Replace(",", ", ")) + " <a href='" + siteUrl + "/poi/details/" + poi.ID + "'>" + poiLinkText + "</a></li>";
                         }
                         summaryHTML += "</ul>";
                     }
@@ -564,7 +578,7 @@ namespace OCM.API.Common
                         foreach (var p in match.ItemList.Take(maxItemsShown))
                         {
                             var poi = (ChargePoint)p.POI;
-                            summaryHTML += "<li>OCM-" + poi.ID + ": " + poi.AddressInfo.Title + " : " + poi.AddressInfo.ToString().Replace(",", ", ") + " <a href='" + siteUrl + "/poi/details/" + poi.ID + "'>" + poiLinkText + "</a></li>";
+                            summaryHTML += "<li>OCM-" + poi.ID + ": " + WebUtility.HtmlEncode(poi.AddressInfo.Title + " : " + poi.AddressInfo.ToString().Replace(",", ", ")) + " <a href='" + siteUrl + "/poi/details/" + poi.ID + "'>" + poiLinkText + "</a></li>";
                         }
                         summaryHTML += "</ul>";
 
@@ -582,7 +596,7 @@ namespace OCM.API.Common
                         {
                             var item = (Core.Data.EditQueueItem)i.Item;
                             var poi = (ChargePoint)i.POI;
-                            summaryHTML += "<li>OCM-" + poi.ID + ": " + poi.AddressInfo.Title + " : " + poi.AddressInfo.ToString().Replace(",", ", ") + " <a href='" + siteUrl + "/poi/details/" + poi.ID + "'>" + poiLinkText + "</a></li>";
+                            summaryHTML += "<li>OCM-" + poi.ID + ": " + WebUtility.HtmlEncode(poi.AddressInfo.Title + " : " + poi.AddressInfo.ToString().Replace(",", ", ")) + " <a href='" + siteUrl + "/poi/details/" + poi.ID + "'>" + poiLinkText + "</a></li>";
                         }
                         summaryHTML += "</ul>";
 
@@ -601,18 +615,18 @@ namespace OCM.API.Common
                         {
                             var comment = (UserComment)i.Item;
                             var poi = (ChargePoint)i.POI;
-                            summaryHTML += "<div class='result'>" + FormatPOIHeading(poi) + "<div style='padding:0.2em;'>" + (!String.IsNullOrEmpty(comment.UserName) ? comment.UserName : "(Anonymous)") + " - " + comment.DateCreated.ToShortDateString() + "<br/>";
+                            summaryHTML += "<div class='result'>" + FormatPOIHeading(poi) + "<div style='padding:0.2em;'>" + WebUtility.HtmlEncode(!String.IsNullOrEmpty(comment.UserName) ? comment.UserName : "(Anonymous)") + " - " + comment.DateCreated.ToShortDateString() + "<br/>";
                             if (!String.IsNullOrEmpty(comment.Comment))
                             {
                                 summaryHTML += "<blockquote>";
-                                summaryHTML += comment.Comment;
+                                summaryHTML += WebUtility.HtmlEncode(comment.Comment);
                                 summaryHTML += "</blockquote>";
                             }
                             if (comment.Rating != null) summaryHTML += "" + comment.Rating + " out of 5";
-                            if (comment.CommentType != null) summaryHTML += " <span class='label label-info'>" + comment.CommentType.Title + "</span>";
+                            if (comment.CommentType != null) summaryHTML += " <span class='label label-info'>" + WebUtility.HtmlEncode(comment.CommentType.Title) + "</span>";
                             if (comment.CheckinStatusType != null)
                             {
-                                summaryHTML += " <span class='label " + (comment.CheckinStatusType.IsPositive == true ? "label-success" : "label-danger") + "'>" + comment.CheckinStatusType.Title + "</span>";
+                                summaryHTML += " <span class='label " + (comment.CheckinStatusType.IsPositive == true ? "label-success" : "label-danger") + "'>" + WebUtility.HtmlEncode(comment.CheckinStatusType.Title) + "</span>";
                             }
 
                             summaryHTML += "</div></div>";
@@ -629,7 +643,7 @@ namespace OCM.API.Common
                         {
                             var item = (MediaItem)i.Item;
                             var poi = (ChargePoint)i.POI;
-                            summaryHTML += "<div class='result'>" + FormatPOIHeading(poi) + "<div style='padding:0.2em;'>" + (item.User != null ? item.User.Username : "(Anonymous)") + " - " + item.DateCreated.ToShortDateString() + "<br/><blockquote><img src='" + item.ItemThumbnailURL + "'/>" + item.Comment + "</blockquote></div></div>";
+                            summaryHTML += "<div class='result'>" + FormatPOIHeading(poi) + "<div style='padding:0.2em;'>" + WebUtility.HtmlEncode(item.User != null ? item.User.Username : "(Anonymous)") + " - " + item.DateCreated.ToShortDateString() + "<br/><blockquote><img src='" + WebUtility.HtmlEncode(item.ItemThumbnailURL) + "'/>" + WebUtility.HtmlEncode(item.Comment) + "</blockquote></div></div>";
                         }
                         summaryHTML += "</div>";
                     }
@@ -642,7 +656,7 @@ namespace OCM.API.Common
         private string FormatPOIHeading(ChargePoint poi)
         {
             string siteUrl = "https://openchargemap.org";
-            var html = "<h3><a href='" + siteUrl + "/poi/details/" + poi.ID + "'>OCM-" + poi.ID + ": " + poi.AddressInfo.Title + " : " + poi.AddressInfo.ToString().Replace(",", ", ") + "</a></h3>";
+            var html = "<h3><a href='" + siteUrl + "/poi/details/" + poi.ID + "'>OCM-" + poi.ID + ": " + WebUtility.HtmlEncode(poi.AddressInfo.Title + " : " + poi.AddressInfo.ToString().Replace(",", ", ")) + "</a></h3>";
             return html;
         }
 
@@ -671,7 +685,7 @@ namespace OCM.API.Common
 
                         //prepare and send email
                         Hashtable msgParams = new Hashtable();
-                        msgParams.Add("SummaryContent", summaryHTML);
+                        msgParams.Add("SummaryContent", new HtmlString(summaryHTML));
                         msgParams.Add("SubscriptionTitle", subscriptionMatch.Subscription.Title);
 
                         msgParams.Add("UserName", userDetails.Username);
