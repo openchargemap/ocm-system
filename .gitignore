@@ -132,3 +132,7 @@ UpgradeLog*.XML
 \.vs/
 
 API/OCM.Net/OCM.API.Worker/cloudflare/api-router/.wrangler/
+
+# agent harness downloads (scripts/agent/setup.sh)
+.agent/
+.claude/settings.local.json

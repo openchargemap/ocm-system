@@ -11,7 +11,7 @@ using OCM.API.Common.Model.OCPI;
 
 namespace OCM.Import.Providers.OCPI
 {
-    public class ImportProvider_OCPI : BaseImportProvider, IImportProvider
+    public class ImportProvider_OCPI : BaseImportProvider, IImportProvider, IImportProviderWithUnmappedOperators
     {
         private string _authHeaderKey = "Authorization";
         private string _authHeaderValue = "";
