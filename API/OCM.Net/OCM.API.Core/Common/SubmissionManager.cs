@@ -19,12 +19,10 @@ namespace OCM.API.Common
         /// </summary>
         public const int SubmissionResult_EditingBlocked = -3;
 
-        public bool AllowUpdates = false;
         public bool RequireSubmissionReview = true;
 
         public SubmissionManager()
         {
-            AllowUpdates = false;
 
 
 
@@ -126,8 +124,6 @@ namespace OCM.API.Common
                     {
                         enableEditQueueLogging = false;
                     }
-
-                    userCanEditWithoutApproval = POIManager.CanUserEditPOI(updatedPOI, user);
                 }
 
                 var dataModel = new Core.Data.OCMEntities();
@@ -137,14 +133,8 @@ namespace OCM.API.Common
                 {
                     if (dataModel.ChargePoints.Any(c => c.Id == updatedPOI.ID && c.Uuid == updatedPOI.UUID))
                     {
-                        //update is valid poi, check if user has permission to perform an update
+                        //update is valid poi, permission to perform the update is checked below
                         isUpdate = true;
-                        if (userCanEditWithoutApproval) AllowUpdates = true;
-                        if (!AllowUpdates && !enableEditQueueLogging)
-                        {
-                            //valid update requested but updates not allowed
-                            return new ValidationResult { IsValid = false, Message = "Updates are disabled" };
-                        }
                     }
                     else
                     {
@@ -174,6 +164,26 @@ namespace OCM.API.Common
                 {
                     //get json snapshot of current cp data to store as 'previous'
                     oldPOI = await poiManager.Get(updatedPOI.ID);
+                }
+
+                //for an update the user must be able to edit the existing POI as well as the submitted version, otherwise an editor for one country could edit any POI by submitting it with their own country
+                userCanEditWithoutApproval = POIManager.CanUserEditPOI(updatedPOI, user) && (!isUpdate || POIManager.CanUserEditPOI(oldPOI, user));
+
+                if (isUpdate && !userCanEditWithoutApproval && !enableEditQueueLogging)
+                {
+                    //valid update requested but updates not allowed
+                    return new ValidationResult { IsValid = false, Message = "Updates are disabled" };
+                }
+
+                if (!isUpdate && !userCanEditWithoutApproval && !isSystemUser)
+                {
+                    //new POIs from users who are not editors always start as an OCM contribution under review. The creation date matters because items are automatically approved based on their age.
+                    updatedPOI.SubmissionStatus = null;
+                    updatedPOI.SubmissionStatusTypeID = (int)StandardSubmissionStatusTypes.Submitted_UnderReview;
+                    updatedPOI.DataProvider = null;
+                    updatedPOI.DataProviderID = (int)StandardDataProviders.OpenChargeMapContrib;
+                    updatedPOI.DataQualityLevel = 1;
+                    updatedPOI.DateCreated = DateTime.UtcNow;
                 }
 
                 //if user cannot edit directly, add to edit queue for approval
@@ -235,7 +245,7 @@ namespace OCM.API.Common
                 }
 
                 //prepare and save changes POI changes/addition
-                if (isUpdate && !AllowUpdates)
+                if (isUpdate && !userCanEditWithoutApproval)
                 {
                     //user has submitted an edit but is not an approved editor
                     //SendEditSubmissionNotification(updatedPOI, user);

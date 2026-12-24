@@ -184,6 +184,11 @@ namespace OCM.API.Common
             }
         }
 
+        /// <summary>
+        /// Most results a single request can ask for. Clients which need more can request further pages using greaterthanid with sortby=id_asc
+        /// </summary>
+        public static int MaxResultsLimit { get; } = int.TryParse(System.Configuration.ConfigurationManager.AppSettings["MaxResultsLimit"], out var limit) && limit > 0 ? limit : 10000;
+
         public void ParseParameters(APIRequestParams settings, NullSafeDictionary<string, string> requestParams)
         {
             //get parameter values if any
@@ -272,7 +277,7 @@ namespace OCM.API.Common
             {
                 try
                 {
-                    settings.MaxResults = int.Parse(requestParams["maxresults"]);
+                    settings.MaxResults = Math.Min(int.Parse(requestParams["maxresults"]), MaxResultsLimit);
                 }
                 catch (Exception)
                 {

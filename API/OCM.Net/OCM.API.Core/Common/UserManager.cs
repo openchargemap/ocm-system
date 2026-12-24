@@ -104,9 +104,8 @@ namespace OCM.API.Common
             var user = dataModel.Users.FirstOrDefault(u => u.EmailAddress.ToLower() == email.ToLower());
             if (user != null)
             {
-                //update session token and send as verification token
-                AssignNewSessionToken(user.Id);
-                string resetConfirmationURL = "https://openchargemap.org/loginprovider/confirmpasswordreset?token=" + System.Web.HttpUtility.UrlEncode(user.CurrentSessionToken) + "&email=" + System.Web.HttpUtility.UrlEncode(email.ToLower());
+                string token = OCM.Core.Util.PasswordResetToken.Create(GetPasswordResetKey(), user.Id, user.PasswordHash, user.CurrentSessionToken, DateTimeOffset.UtcNow);
+                string resetConfirmationURL = "https://openchargemap.org/loginprovider/confirmpasswordreset?token=" + System.Web.HttpUtility.UrlEncode(token) + "&email=" + System.Web.HttpUtility.UrlEncode(email.ToLower());
                 //send notification
 
                 var msgParams = new Hashtable();
@@ -124,12 +123,56 @@ namespace OCM.API.Common
             }
         }
 
-        public bool SetNewPassword(int userId, API.Common.Model.PasswordChangeModel model)
+        private const string PasswordResetKeyName = "PasswordResetKey";
+        private static byte[] _passwordResetKey;
+
+        /// <summary>
+        /// Secret used to sign password reset links. It is created on first use and kept in the database so that all instances of the site share it.
+        /// </summary>
+        private static byte[] GetPasswordResetKey()
+        {
+            if (_passwordResetKey != null) return _passwordResetKey;
+
+            using (var db = new Core.Data.OCMEntities())
+            {
+                var config = db.SystemConfigs.AsNoTracking().FirstOrDefault(c => c.ConfigKeyName == PasswordResetKeyName);
+
+                if (config == null)
+                {
+                    try
+                    {
+                        db.SystemConfigs.Add(new Core.Data.SystemConfig
+                        {
+                            ConfigKeyName = PasswordResetKeyName,
+                            ConfigValue = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
+                        });
+                        db.SaveChanges();
+                    }
+                    catch (DbUpdateException)
+                    {
+                        //another instance may have created the key at the same time, if not the query below will fail
+                    }
+
+                    config = db.SystemConfigs.AsNoTracking().First(c => c.ConfigKeyName == PasswordResetKeyName);
+                }
+
+                return _passwordResetKey = Convert.FromBase64String(config.ConfigValue);
+            }
+        }
+
+        /// <summary>
+        /// Set a new password for a user and sign them out of API clients by replacing their session token
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="model"></param>
+        /// <param name="requireCurrentPassword">Must be decided by the server. The equivalent value in the model comes from the submitted form, so is not used here.</param>
+        /// <returns></returns>
+        public bool SetNewPassword(int userId, API.Common.Model.PasswordChangeModel model, bool requireCurrentPassword)
         {
             var userDetails = dataModel.Users.FirstOrDefault(u => u.Id == userId);
             if (userDetails != null)
             {
-                if (model.IsCurrentPasswordRequired && !IsCorrectPassword(userDetails.PasswordHash, model.CurrentPassword))
+                if (requireCurrentPassword && !String.IsNullOrEmpty(userDetails.PasswordHash) && !IsCorrectPassword(userDetails.PasswordHash, model.CurrentPassword))
                 {
                     //current password is required, incorrect password supplied or none given
                     return false;
@@ -137,6 +180,7 @@ namespace OCM.API.Common
 
                 //proceed to update password
                 userDetails.PasswordHash = GetNewPasswordHash(model.Password);
+                userDetails.CurrentSessionToken = Guid.NewGuid().ToString();
                 dataModel.SaveChanges();
                 return true;
             }
@@ -182,8 +226,7 @@ namespace OCM.API.Common
             dataModel.Users.Add(userDetails);
             dataModel.SaveChanges();
 
-            SetNewPassword(userDetails.Id, (PasswordChangeModel)model);
-            AssignNewSessionToken(userDetails.Id);
+            SetNewPassword(userDetails.Id, (PasswordChangeModel)model, requireCurrentPassword: false);
 
             return GetUser(userDetails.Id);
         }
@@ -205,7 +248,9 @@ namespace OCM.API.Common
         {
             if (!String.IsNullOrEmpty(email) && !String.IsNullOrEmpty(token))
             {
-                var user = dataModel.Users.FirstOrDefault(u => u.EmailAddress.ToLower() == email.Trim().ToLower() && u.CurrentSessionToken.ToLower() == token.Trim().ToLower());
+                var key = GetPasswordResetKey();
+                var user = dataModel.Users.Where(u => u.EmailAddress.ToLower() == email.Trim().ToLower()).ToList()
+                    .FirstOrDefault(u => OCM.Core.Util.PasswordResetToken.IsValid(key, token, u.Id, u.PasswordHash, u.CurrentSessionToken, DateTimeOffset.UtcNow));
                 return Model.Extensions.User.FromDataModel(user);
             }
 

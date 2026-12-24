@@ -253,6 +253,14 @@ namespace OCM.API
                     string contentJson = sr.ReadToEnd().Trim();
 
                     var list = JsonConvert.DeserializeObject<List<ChargePoint>>(contentJson);
+
+                    const int maxBatchItems = 1000;
+                    if (list.Count > maxBatchItems)
+                    {
+                        await OutputBadRequestMessage(context, $"A maximum of {maxBatchItems} items can be submitted in one batch.");
+                        return true;
+                    }
+
                     foreach (var cp in list)
                     {
                         var validationResult = POIManager.IsValid(cp);

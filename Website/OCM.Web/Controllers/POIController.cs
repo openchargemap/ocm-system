@@ -753,6 +753,7 @@ namespace OCM.MVC.Controllers
             }
         }
 
+        [Authorize(Roles = "Admin")]
         public ActionResult ReviewDuplicates(int? countryId, bool enableCache = true, double maxDupeRange = 500, int minConfidence = 70)
         {
             if (countryId == null) countryId = 1;//default to UK
