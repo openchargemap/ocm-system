@@ -7,6 +7,7 @@
     <OutputType>Exe</OutputType>
     <StartupObject />
     <UserSecretsId>6b1d77f1-f07f-40ab-aa55-13fbb5e2efbd</UserSecretsId>
+	  <EnableHotReloadInRuntimeConfigDevFile>false</EnableHotReloadInRuntimeConfigDevFile>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -22,8 +23,8 @@
     <PackageReference Include="Azure.Extensions.AspNetCore.Configuration.Secrets" Version="1.5.2" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.12.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Caching.SqlServer" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Caching.SqlServer" Version="11.0.1" />
 
   </ItemGroup>
 
