@@ -73,14 +73,21 @@ namespace OCM.API.Common
             return OCM.API.Common.Model.Extensions.RegisteredApplicationUser.FromDataModel(list);
         }
 
+        /// <summary>
+        /// Create or update a registered application
+        /// </summary>
+        /// <param name="update">Submitted details. The UserID on this object is client supplied and is not used for access control</param>
+        /// <param name="userId">The signed in user, who must own the application being updated, or null to update as an administrator</param>
+        /// <returns>The updated application, or null if there is no such application for this user</returns>
         public RegisteredApplication UpdateRegisteredApplication(RegisteredApplication update, int? userId)
         {
             Core.Data.RegisteredApplication item = new Core.Data.RegisteredApplication();
 
             if (update.ID > 0)
             {
-                item = dataModel.RegisteredApplications.FirstOrDefault(a => a.Id == update.ID && (userId == null || (userId != null && update.UserID == userId)));
+                item = dataModel.RegisteredApplications.FirstOrDefault(a => a.Id == update.ID && (userId == null || a.UserId == userId));
 
+                if (item == null) return null;
             }
             else
             {

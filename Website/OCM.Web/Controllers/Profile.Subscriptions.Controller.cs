@@ -144,7 +144,10 @@ namespace OCM.MVC.Controllers
                     userSubscription.Country = null;
                     userSubscription.CountryID = null;
                 }
-                userSubscription = new UserSubscriptionManager().UpdateUserSubscription(userSubscription);
+                userSubscription = new UserSubscriptionManager().UpdateUserSubscription((int)UserID, userSubscription);
+
+                if (userSubscription == null) return NotFound();
+
                 return RedirectToAction("Subscriptions", "Profile");
             }
 

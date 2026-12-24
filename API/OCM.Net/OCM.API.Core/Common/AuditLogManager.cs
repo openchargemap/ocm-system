@@ -1,8 +1,10 @@
-﻿using OCM.API.Common.Model;
+﻿using Microsoft.AspNetCore.Html;
+using OCM.API.Common.Model;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 
 namespace OCM.API.Common
 {
@@ -70,11 +72,14 @@ namespace OCM.API.Common
                 {
                     NotificationManager notification = new NotificationManager();
 
+                    // the error can include submitted data, so only our own line breaks are kept as HTML
+                    var bodyHtml = new HtmlString(WebUtility.HtmlEncode(body).Replace("&lt;br&gt;", "<br>"));
+
                     var msgParams = new Hashtable(){
                     {"Description", "System Error"},
                     {"Name", "OCM Website"},
                     {"Email", "system@openchargemap.org"},
-                    {"Comment", body}
+                    {"Comment", bodyHtml}
                 };
 
                     notification.PrepareNotification(NotificationType.ContactUsMessage, msgParams);

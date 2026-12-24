@@ -15,16 +15,6 @@ namespace OCM.MVC.Controllers
 {
     public partial class ProfileController : BaseController
     {
-        public static void UpdateCookie(HttpContext context, string cookieName, string cookieValue)
-        {
-            if (context.Request.Cookies.Keys.Contains(cookieName))
-            {
-                context.Response.Cookies.Delete(cookieName);
-            }
-
-            context.Response.Cookies.Append(cookieName, cookieValue, new CookieOptions { Expires = DateTime.Now.AddMonths(2) });
-        }
-
         protected static void ClearCookie(HttpResponse response, string cookieName, string cookieValue)
         {
             response.Cookies.Delete(cookieName);
@@ -308,8 +298,11 @@ namespace OCM.MVC.Controllers
 
                 using (var appManager = new RegisteredApplicationManager())
                 {
-                    app = appManager.UpdateRegisteredApplication(app, UserID);
+                    app = appManager.UpdateRegisteredApplication(app, (int)UserID);
                 }
+
+                if (app == null) return NotFound();
+
                 return RedirectToAction("Applications", "Profile");
             }
 
