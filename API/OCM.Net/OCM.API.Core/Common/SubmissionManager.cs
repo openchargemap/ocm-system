@@ -159,6 +159,8 @@ namespace OCM.API.Common
                     return new ValidationResult { IsValid = false, Message = "Update failed basic validation" };
                 }
 
+                bool isParkingSupplied = updatedPOI.Parking != null;
+
                 //convert to DB version of POI and back so that properties are fully populated
                 using (var refDataManager = new ReferenceDataManager())
                 {
@@ -174,6 +176,9 @@ namespace OCM.API.Common
                 {
                     //get json snapshot of current cp data to store as 'previous'
                     oldPOI = await poiManager.Get(updatedPOI.ID);
+
+                    //an empty parking summary is a request to clear the existing values, retain it as null would leave them unchanged
+                    if (isParkingSupplied && updatedPOI.Parking == null && oldPOI?.Parking != null) updatedPOI.Parking = new Model.Parking();
                 }
 
                 //if user cannot edit directly, add to edit queue for approval

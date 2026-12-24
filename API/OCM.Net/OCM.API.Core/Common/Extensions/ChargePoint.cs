@@ -65,6 +65,7 @@ namespace OCM.API.Common.Model.Extensions
             }
 
             poi.NumberOfPoints = source.NumberOfPoints;
+            poi.Parking = Parking.FromDataModel(source);
             poi.GeneralComments = source.GeneralComments;
 
             poi.DatePlanned = source.DatePlanned;

@@ -269,6 +269,9 @@ namespace OCM.API.Common
             revertPOI.UserComments = null;
             revertPOI.MediaItems = null;
 
+            //parking info added since the previous version has to be explicitly cleared
+            if (revertPOI.Parking == null && currentPOI.Parking != null) revertPOI.Parking = new Model.Parking();
+
             if (!poiManager.HasDifferences(currentPOI, revertPOI))
             {
                 result.Message = $"OCM-{currentPOI.ID} already matches the version before this edit, nothing to revert.";

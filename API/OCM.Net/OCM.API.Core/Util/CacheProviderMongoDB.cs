@@ -98,6 +98,7 @@ namespace OCM.Core.Data
             poi.OperatorInfo = cp.OperatorInfo;
             poi.OperatorsReference = cp.OperatorsReference;
             poi.ParentChargePointID = cp.ParentChargePointID;
+            poi.Parking = cp.Parking;
             poi.StatusType = cp.StatusType;
             poi.StatusTypeID = cp.StatusTypeID;
             poi.SubmissionStatus = cp.SubmissionStatus;
@@ -449,6 +450,7 @@ namespace OCM.Core.Data
                 new CreateIndexModel<POIMongoDB>(Builders<POIMongoDB>.IndexKeys.Ascending(x => x.AddressInfo.CountryID).Descending(x => x.ID)),
                 new CreateIndexModel<POIMongoDB>(Builders<POIMongoDB>.IndexKeys.Ascending(x => x.OperatorID).Descending(x => x.ID)),
                 new CreateIndexModel<POIMongoDB>(Builders<POIMongoDB>.IndexKeys.Ascending(x => x.DataProviderID).Descending(x => x.ID)),
+                new CreateIndexModel<POIMongoDB>(Builders<POIMongoDB>.IndexKeys.Ascending(x => x.Parking.DriveThrough).Descending(x => x.ID)),
             });
         }
 
@@ -1333,6 +1335,12 @@ namespace OCM.Core.Data
             {
                 filters.Add(query.Where(c => c.Connections.Any(conn => conn.LevelID != null && filter.LevelIDs.Contains((int)conn.LevelID))));
             }
+
+            if (filter.DriveThrough != null)
+            {
+                filters.Add(query.Where(c => c.Parking.DriveThrough == filter.DriveThrough));
+            }
+
             if (filter.HasMedia != null)
             {
                 if (filter.HasMedia == true)

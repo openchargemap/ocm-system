@@ -165,6 +165,8 @@ namespace OCM.Core.Data
                 entity.HasIndex(e => e.ParentChargePointId, "IX_ChargePoint_ParentID")
                     .HasFillFactor(100);
 
+                entity.HasIndex(e => e.ParkingDriveThrough, "IX_ChargePoint_ParkingDriveThrough");
+
                 entity.Property(e => e.Id).HasColumnName("ID");
 
                 entity.Property(e => e.AddressInfoId).HasColumnName("AddressInfoID");
@@ -188,6 +190,10 @@ namespace OCM.Core.Data
                 entity.Property(e => e.OperatorsReference).HasMaxLength(100);
 
                 entity.Property(e => e.ParentChargePointId).HasColumnName("ParentChargePointID");
+
+                entity.Property(e => e.ParkingDateLastConfirmed).HasColumnType("smalldatetime");
+
+                entity.Property(e => e.ParkingDirection).HasMaxLength(20);
 
                 entity.Property(e => e.StatusTypeId)
                     .HasColumnName("StatusTypeID")
