@@ -1,0 +1,12 @@
+ref,cpo_name,govt_private,state,district,city,location,latitude,longitude,connector,charger_kw,connector_kw,connector_count,data_as_of
+BEE-a1,IOCL,Govt.,Andaman & Nicobar,South Andamans,South Andaman,Iocl Dealer Govind Nagar Swaraj Dweep (Havelock No.2),12.034186,92.992718,Type-II AC,7.4,7.4,1,2026-02-17
+BEE-a2,IOCL,Govt.,Andaman & Nicobar,South Andamans,South Andaman,Marina Refueling Station Vill-Austinabad Po-Brijgunj Tehsil-Port Blair Dist. South Anda,11.637410,92.735160,LEV AC Charge point,3.3,3.3,1,2026-02-17
+BEE-a3,Tata Power,Private,Andaman & Nicobar,South Andamans,Port Blair,"Gennext Motors , Pahargaon, Ground Floor New, Pahargaon, Port Blair, Andaman And Nicobar Islands 744103",11.630305,92.724835,CCS-II,25,25,1,2026-02-17
+BEE-a4,Ather,Private,Andhra Pradesh,Guntur,Guntur,"Sivaram Nagar Post, Chuttagunta, Guntur, Andhra Pradesh 522003",16.291247,80.427374,LEV DC Charge Point (IS-17017-2-7),3.3,3.3,1,2026-02-17
+BEE-a5,HPCL,Govt.,Andhra Pradesh,Anakapalli,Anakapalli,"Future Petroleum, Peda Boddepalli Peda Boddepalli",17.649236,82.631617,Bharat AC-001,10,3.3,3,2026-02-17
+BEE-a6,HPCL,Govt.,Andhra Pradesh,Anakapalli,Anakapalli,"Future Petroleum, Peda Boddepalli Peda Boddepalli",17.649236,82.631617,CCS-II,30,30,1,2026-02-17
+BEE-a7,HPCL,Govt.,Andhra Pradesh,Anakapalli,Anakapalli,"Future Petroleum, Peda Boddepalli Peda Boddepalli",17.649236,82.631617,CCS-II,30,30,1,2026-02-17
+BEE-a8,Example Charge Co,Private,Delhi,New Delhi,New Delhi,"12, Some Road, ""Block A"", New Delhi 110001",28.613900,77.209000,Bharat DC-001,15,15,1,2026-02-17
+BEE-a9,IOCL,Govt.,Kerala,Ernakulam,Kochi,No coordinates row,,,CCS-II,30,30,1,2026-02-17
+BEE-b1,Reliance BP,Private,Maharashtra,Pune,Pune,"Jio-bp pulse, Mumbai Pune Expressway, Pune 410506",18.750000,73.400000,"Combo (CCS-II + CHAdeMo + Type II)",142,60+60+22,3,2026-02-17
+BEE-b2,Reliance BP,Private,Maharashtra,Pune,Pune,"Jio-bp pulse, Mumbai Pune Expressway, Pune 410506",18.750000,73.400000,Combo (CCS-II+CHAdeMO),50,50,2,2026-02-17

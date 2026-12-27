@@ -1,0 +1,118 @@
+reason,cpo_name,govt_private,state,district,city,location,latitude,longitude,connector,charger_kw,connector_kw,connector_count
+bad_coords,IOCL,Govt.,Arunachal Pradesh,Namsai,Namsai,Chainage 829.872 Manmow Village P.O& P.S- Namsai Dist- Namsai,27.684776,27.684776,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Arunachal Pradesh,Leparada,Leparada,P.O. Basar Dist. West-Siang Arunachal Pradesh,27.983190,27.983190,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Assam,Jorhat,Jorhat,A.T. Road Tarajan Jorhat Assam,26.781185,26.781185,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Assam,Jorhat,Jorhat,Nagabat Jorhat Assam,26.386829,26.386829,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Assam,Dima Hasao,Dima Hasao,P.O. Maibong Kalibari Road Dist. Dima Hasao Assam,25.301716,25.301716,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Assam,Jorhat,Jorhat,Titabar Jorhat Dist : Jorhat,26.597941,26.597941,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Bihar,Nawada,Nawada,Indian Oil Retail Outlet At-Makhar Anchal- Akbarpur Dist-Nawada,24.796778,24.796778,Type-II AC,7.4,7.4,1
+bad_coords,IOCL,Govt.,Bihar,Nawada,Nawada,Indian Oil Retail Outlet At-Rampur Anchal-Pakribarawan Dist-Nawada,24.937639,24.937639,Type-II AC,7.4,7.4,1
+bad_coords,IOCL,Govt.,Bihar,Madhepura,Madhepura,Vill-Bishanpur Ps-Alamnagar Dist-Madhepura,16.400000,28.300000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Gujarat,Surat,Surat City,Indian Oil Dealer Survey No.978-979B. No 926 Variav- Surat City,21.270757,21.270757,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Gurugram,Gurgaon,Dealer: Indian Oil Corporation Limi At Vill.Kadarpur Sector 63A Gurgaon Haryana,28.393757,28.393757,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Gurugram,Gurgaon,Dealer-Indian Oil Corporation Limit Vill.-Dhunelaon Gurgaon-Sohna Road District Gurgaon 122103,28.295788,28.295788,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Yamunanagar,Yamunanagar,Indian Oil Petrol Pump Village Aurangabad On Sh06 Tehsil Jagadhari,30.098200,30.098200,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Yamunanagar,Yamunanagar,Indian Oil Petrol Pump Village Fatehpur On Jhota Road Block Jagadhari,30.122423,30.122423,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Bhiwani,Bhiwani,Indian Oil Retail Outlet (Ksk) Village-Dariyapurdist-Bhiwani On Mdr-109(Tosham-Siwani Road),28.849898,28.849898,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Hisar,Hisar,Indian Oil Retail Outlet (Ksk) Village-Malapurdistrict-Hisar On Malapur- Jakhod Khera Road,29.220482,29.220482,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Rohtak,Rohtak,Indian Oil Retail Outlet (Ksk) Village-Ritolidistrict-Rohtak On Rohtak-Beri Road,28.779160,28.779160,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Kurukshetra,Kurukshetra,Indian Oil Retail Outlet Village Ladwa Bhadson Road Ladwa,29.983066,29.983066,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Sirsa,Sirsa,Indian Oil Retail Outlet Village-Bhambhoordistt-Sirsa Between Bhambhoor & Ottu Head,29.505678,29.505678,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Hisar,Hisar,Indian Oil Retail Outlet Village-Hansidistrict-Hisar Between Jaat Dharamshala & Sd,29.097652,29.097652,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Hisar,Hisar,Indian Oil Retail Outlet Village-Mirchpur On Sh-10 Tehsil-Kheri Jalabdistt-Hisar,29.317024,29.317024,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Rohtak,Rohtak,Indian Oil Retail Outlet Village-Paradistrict-Rohtak From New Bus Stand To Sheela,28.897383,28.897383,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Gurugram,Gurgaon,Iocl Dealer Village Pathreri Bilaspur Tavru Ro Mustakil No 45 Killa No 23/2,28.284545,28.284545,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Gurugram,Gurgaon,Mustakil No 24 Killa No 19/2/2 19/2/2/1/1 Sec-86 Village Badha,28.407107,28.407107,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Haryana,Jhajjar,Jhajjar,Village Badsha Mdr-136 Block Badli,28.514847,28.514847,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Himachal Pradesh,Shimla,Shimla,Lamba Khatal Rohru-Chirgaon Road Tehsil Rohru Distt. Shimla Lamba Khatalrohru-Chirgaon Rd,31.202030,31.202030,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Himachal Pradesh,Hamirpur,Hamirpur,Village Balute Post Office Lambloo Tehsil& Distt. Hamirpur (H.P.) Village Balute,31.668180,31.668180,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Jammu & Kashmir,Pulwama,Pulwama,"Indian Oil Petrol Pump ""Padgampora""Awantipur District Pulwama",33.900200,33.900200,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Jammu & Kashmir,Jammu,Jammu,Indian Oil Petrol Pump Bantalab - Thattar Jammu Bantalab - Thattar Jammu,32.793079,32.793079,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Jammu & Kashmir,Shopian,Shopian,Indian Oil Petrol Pump Hergam-Shopian District : Shopian,33.716991,33.716991,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Jammu & Kashmir,Shopian,Shopian,Village Wachohallan Tehsil Imam Sahib Dist Shopian,33.739028,33.739028,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Karnataka,Belagavi,Belgaum,Gokak Falls Road Sy. No.220/1A/1 Gokak Falls Road Tq. Gokak,16.165190,16.165190,Type-II AC,7.4,7.4,1
+bad_coords,IOCL,Govt.,Karnataka,Chitradurga,Chitradurga,Indianoil Dealers Sy.No.10 Pilali Village Hiriyur Taluk,13.753412,13.753412,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Karnataka,Davanagere,Davangere,Indianoil Dealers Sy.No.44/1B Khata No.657 Tyavanagi Vill Channagiri Tq,14.251586,14.251586,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Karnataka,Koppal,Koppal,Indianoil Dealers Sy.No.98/3 Hosakera Village Gangavathi - Singanal Road,15.502696,15.502696,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Karnataka,Bidar,Bidar,Sy. No. 111/3 Nirgudi Village Basavakalyan Taluk Bidar District,17.793229,17.793229,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Karnataka,Bidar,Bidar,Sy.No.125 Partkadwad Village Bagdal Hobli Bidar Taluk & District,17.807237,17.807237,LEV AC Charge point,3.3,3.3,1
+bad_coords,OLA,Private,Karnataka,Bengaluru Urban,Bangalore,Bhuvaneshwari Nagar,12.930451,7.543348,LEV DC Charge Point (IS-17017-2-6),3.3,3.3,1
+bad_coords,OLA,Private,Karnataka,Bengaluru Urban,Bangalore,Kengeri,12.945555,7.488000,LEV DC Charge Point (IS-17017-2-6),3.3,3.3,1
+bad_coords,OLA,Private,Karnataka,Bengaluru Urban,Bangalore,Kengeri,12.945555,7.488000,LEV DC Charge Point (IS-17017-2-6),3.3,3.3,1
+bad_coords,IOCL,Govt.,Maharashtra,Sindhudurg,Sindhudurg,Asalade Tal- Kankavali Dist- Sindhudurg Maharashtra,16.387844,16.387844,Type-II AC,7.4,7.4,1
+bad_coords,IOCL,Govt.,Maharashtra,Ahilyanagar,Ahmadnagar,Gat No 114/5 Village Ranjankhol Taluka Rahata,19.621193,19.621193,Type-II AC,7.4,7.4,1
+bad_coords,IOCL,Govt.,Maharashtra,Pune,Pune,Gat No. 1400/1 Village Markal Taluka Khed District Pune,18.672974,18.672974,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Maharashtra,Ahilyanagar,Ahmadnagar,Gat No. 694 Village Loni Khurd Taluka Rahata,19.590153,19.590153,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Maharashtra,Pune,Pune,Gat No.1718/2 Village Shelgaon Taluka Indapur Pune,18.109354,18.109354,Type-II AC,7.4,7.4,1
+bad_coords,UJOY,Private,Maharashtra,Pune,Pune,Alkasa,8.209584,65.222749,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Kendrapara,Kendrapara,At Balia Ps Pattamunbdai Pattamundai Rajnagar Road Dist. Kendrapara,20.576897,20.576897,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Cuttack,Cuttack,At- Mahalpada Po- Kakhadi Ps- Choudwar Dist- Cuttack,20.512944,20.512944,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Cuttack,Cuttack,At Malisahi Alasua Po Baideswar Via Kalapathar Dist Cuttack,20.341901,20.341901,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Cuttack,Cuttack,At- Umar Po- Jhadeswarpur Via- Nischinta Koile Dist- Cuttack,20.518856,20.518856,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Sundargarh,Sundargarh,At/Po- Bhoipali Ps/Via - Bargaon Dist-Sundergarh Odisha,22.162753,22.162753,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Kendujhar,Keonjhar,At: Nh-6 Khireitangiri Po: Khireitangiri Dist: Keonjhar,21.715114,21.715114,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Kendujhar,Keonjhar,At-Arsala Dist- Keonjhar Orissa,21.849665,21.849665,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Kendujhar,Keonjhar,At-Balda Po-Bamebari Ps-Bamebari Dist-Keonjhar Odisha Pin-758086,20.000000,20.000000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Rayagada,Rayagada,At-Khurigaon Ps- Kashipur Dist- Rayagada Odisha Pin-765015,19.329821,19.329821,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Cuttack,Cuttack,Bentapada Athagarh Dist. Cuttack,20.495292,20.495292,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Kendujhar,Keonjhar,Gondijoda Po-Suakati Ps-Sadardist-Keonjhar,21.557112,21.557112,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Kendujhar,Keonjhar,Indian Oil Retail Outlet At/Po-Keonjhar Ps- Sadar Town Dist-Keonjhar Odisha Pin-758001,20.325800,20.325800,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Dhenkanal,Dhenkanal,Kasiadihi Ps Dhenkanal Sadar Tahsil Odapada Dist. Dhenkanal,20.697867,20.697867,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Jajapur,Jajpur,Rudrapur P. S. Binjharpur Dist. Jajpur,20.709942,20.709942,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Cuttack,Cuttack,Sundargaon Tahsil Kantapada Dist Cuttack,20.275133,20.275133,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Odisha,Jagatsinghpur,Jagatsinghpur,Tarajanga On Sh12 Ps Tirtol Dist. Jagatsinghpur,20.305959,20.305959,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Hoshiarpur,Hoshiarpur,Indian Oil Petrol Pump Hussianpur Guru Tehsil Hariana,31.598359,31.598359,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Hoshiarpur,Hoshiarpur,Indian Oil Petrol Pump Village Burobari Tehsil Garhshankar,31.385345,31.385345,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Ferozepur,Firozpur,Indian Oil Petrol Pump Zira - Talwandi Road Talwandi Bhai,30.881451,30.881451,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Hoshiarpur,Hoshiarpur,Ioc Petrol Pumpg.T.Road Dasuya Distt.Hoshiarpur 01883 286116,31.805321,31.805321,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Bathinda,Bathinda,North Estate 100 Ft Road Bathinda,30.400000,32.500000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Mansa,Mansa,Samoan Tehsil Bhikhi Distt. Mansa,31.200000,32.200000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Bathinda,Bathinda,Transport Nagar Bathinda Distt. Bathinda,30.400000,35.300000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Gurdaspur,Gurdaspur,Village Langerkot Hargobindpur Road Tehsil Gurdaspur,31.921200,31.921200,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Bathinda,Bathinda,Village Mehraj Block Rampura Tehsil Rampura,20.002000,20.300000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Gurdaspur,Gurdaspur,Village- Paniar Tehsil Dinanagar District Gurdaspur,32.088228,32.088228,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Ferozepur,Firozpur,Village Panje Ke Block Guruharsahai Tehsil Guruharsahai,30.600000,32.200000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Punjab,Gurdaspur,Gurdaspur,Village Sekhwan District Gurdaspur Punjab,31.861438,31.861438,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Dholpur,Dhaulpur,Bayana Road Baseri - 328022 Indian Oil Dealer Distt. Dholpur (Raj.),26.743904,26.743904,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Dausa,Dausa,Indian Oil Petrol Petrol Pump Sikandra To Kalwar Road Vill.- Gilari,26.907438,26.907438,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Jaipur,Jaipur,Indian Oil Petrol Pump Chomu On Sikar Road Opp Seva Yatan Hospital,27.158594,27.158594,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Bundi,Bundi,Indian Oil Petrol Pump Kh No. 466/56 Village -Chamavali Tehsil -Indragarh Dist.-Bundi (Raj,25.650893,25.650893,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Dudu,Dudu,Indian Oil Petrol Pump Nh-48(Oldnh-8) Village- Gidani Tehsil- Mauzmabad Distt- Jaipur,26.715095,5.278930,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Bhilwara,Bhilwara,Indian Oil Petrol Pump Nh-758 Village-Khadela Tehsil-Banera Distt-Bhilwara (Raj.,25.410322,25.410322,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Udaipur,Udaipur,Indian Oil Petrol Pump Sh-32 Village-Devgao Tehsil-Salumbe Distt-Udaipur (Raj.),24.097583,24.097583,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Nagaur,Nagaur,Indian Oil Petrol Pump Village Gular Teh.Parbatsardistrict Nagaur,26.878360,26.878360,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Sikar,Sikar,Indian Oil Petrol Pump Village- Phutala Tehsil-Srimadhopu District- Sikar,27.243190,27.243190,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Jhunjhunu,Jhunjhunun,Indian Oil Petrol Pump Village-Bhagera Teh-Nawalgarhdist-Jhunjhunu,27.924108,27.924108,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Udaipur,Udaipur,Indian Oil Petrol Pump Village-Bokhara Ranakpur Road Sh-32 Distt-Udaipur (Raj.),23.078000,23.078000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Jaipur,Jaipur,Indian Oil Petrol Pump Village-Kanarpura Tehsil-Chomu Dist-Jaipur,27.180000,27.180000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Bhilwara,Bhilwara,Indianoil Petrol Pump Village-Barundani Tehsil-Mandalgarh Distt-Bhilwara,23.450000,23.450000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Bikaner,Bikaner,Murba No 18/57Kila No13/2/0.218/1 Village Chak -1 Kmtehsil Chhattar District-Anupgarh,28.774900,28.774900,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Jaisalmer,Jaisalmer,Village - Badi Dhani Tehsil - Bap Jodhpur,27.329880,27.329880,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Jaipur,Jaipur,Village Biharipura Near Tunga On Dausa Tunga Road Tehsil Bassi District Jaipur,26.742000,26.742000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Ganganagar,Ganganagar,Village - Chak 10 L.L. Tehsil - Sriganganagar Sriganganagar,29.816470,29.816470,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Barmer,Barmer,Village - J.K. Mudhansar Tehsil - Gudamalani Barmer,25.102806,25.102806,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Jodhpur,Jodhpur,Village - Murkasni Tehsil - Bilara Jodhpur Rural,26.334910,26.334910,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Rajasthan,Jodhpur,Jodhpur,Village - Panchala Khurd Tehsil - Tinwari Jodhpur Rural,26.612047,26.612047,LEV AC Charge point,3.3,3.3,1
+bad_coords,HPCL,Govt.,Tamil Nadu,Tirupathur,Tirupathur,"Hp Petrol Pump Madras Mumbai Road Paiyanapalli Village,Tirupathur Tamil Nadu 635651",12.551384,28.448537,Bharat AC-001,3,3,1
+bad_coords,HPCL,Govt.,Tamil Nadu,Tiruchirappalli,Tiruchirappalli,Tiruchirappalli,10.806500,10.806500,Type-II AC,7,7,1
+bad_coords,IOCL,Govt.,Tamil Nadu,Chengalpattu,Chengalpattu,Indianoil Dealer S.No.250/1Meyur Village Madurantagam Taluk,12.669417,12.669417,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Tripura,Gomati,Gomati,Nh-44 P.O. Udaipur South Tripura Gomati,23.528912,23.528912,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Siddharthnagar,Sidharthnagar,"""Pipra"" Siddarthnagar. Dist-Siddharth Nagar",27.157743,27.157743,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Siddharthnagar,Sidharthnagar,Barhani Barhani Dist.Siddharth Nagar,27.492644,27.492644,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Siddharthnagar,Sidharthnagar,Ioc Dealer Belwa Lagunahi Post.Daldala Distt.Siddharth Nagar,27.082441,27.082441,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Mathura,Mathura,Shriji Bankey Bihari Filling Statio Khasra 963 Village Ole Tehsil Mat Ole-Sathook Road Mathura U.P 2811,27.309222,###########,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Shahjahanpur,Shahjahanpur,Village Alampur Pipariya Taluka Powayan District Shahjahanpur,28.232138,28.232138,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Sambhal,Sambhal,Village Bholeshwar Sambhal Town Tehsilsambhal,28.611439,28.611439,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Firozabad,Firozabad,Village Chamroli Tehsil Shikohabad Distt Firozabad,27.083527,27.083527,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Bara Banki,Barabanki,Village Dadra Bet Kms 37-40 On Nh 27 On Rhs While Going Towrads Faizabad,26.937834,26.937834,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Shahjahanpur,Shahjahanpur,Village Dhakiya Khurd Tehsil Powayan Shahjahanpur,28.067000,28.067000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Sambhal,Sambhal,Village Madala Fatehpur Tehsil Sambhal Sambhal Joya Road,28.663134,28.663134,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Rampur,Rampur,Village Raipur Rampur To Shahabad Marg District Rampur,28.992000,28.992000,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Azamgarh,Azamgarh,Vill-Bhataura Taluka-Sadar Dist-Azamgarh,26.054180,26.054180,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttar Pradesh,Azamgarh,Azamgarh,Vill-Molnapur Ahmad Baksh Taluka-Martinganj Distt-Azamgarh,25.982131,25.982131,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,Uttrakhand,Udam Singh Nagar,Udhamsigh Nagar,Indian Oil Petrol Pump Khasra No. 379 381 381 Min Vill - Baheri Th - Jaspur Us Naga,29.319905,29.319905,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,West Bengal,Hooghly,Hooghly,Hooghly Filling Station Chanditala Hooghly Sh 15,22.694532,22.694532,Type-II AC,7.4,7.4,1
+bad_coords,IOCL,Govt.,West Bengal,Paschim Medinipur,Paschim Medinipur,Kiaboni Garhbeta Paschim Medinipur,22.789857,22.789857,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,West Bengal,Cooch Behar,Cooch Bihar,N N Roy Road Coochbehar Pin 736101,26.326009,26.326009,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,West Bengal,Birbhum,Birbhum,Plot No: 451(P) 618(P) Khatian No. 982 Mouza: Indragachha J.L.No: 68,23.874870,23.874870,LEV AC Charge point,3.3,3.3,1
+bad_coords,IOCL,Govt.,West Bengal,Jhargram,Jhargram,Sangita Roy Sakhisol Lalgarh,22.590366,22.590366,LEV AC Charge point,3.3,3.3,1

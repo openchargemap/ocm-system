@@ -26,6 +26,35 @@ namespace OCM.Import
         /// If specified, providers will be loaded from this configuration file.
         /// </summary>
         public string OCPIProvidersConfigPath { get; set; }
+
+        /// <summary>
+        /// India BEE public charging station import. Not registered unless DataProviderId is set.
+        /// </summary>
+        public IndiaBEEImportSettings IndiaBEE { get; set; }
+    }
+
+    public class IndiaBEEImportSettings
+    {
+        /// <summary>
+        /// ID of the DataProvider record created for the Bureau of Energy Efficiency source.
+        /// </summary>
+        public int? DataProviderId { get; set; }
+
+        /// <summary>
+        /// http(s) URL or local path of the CSV made by Import/Data/India/tools/bee_pdf_to_csv.py
+        /// (e.g. the raw URL of Import/Data/India/bee_public_charging_stations.csv).
+        /// </summary>
+        public string SourceUrl { get; set; }
+
+        /// <summary>
+        /// Set only once redistribution of the BEE data is confirmed, see Import/Data/India/SOURCES.md.
+        /// </summary>
+        public bool IsProductionReady { get; set; } = false;
+
+        /// <summary>
+        /// BEE operator name to OCM operator ID, for operators not matched by name.
+        /// </summary>
+        public Dictionary<string, int> OperatorMappings { get; set; } = new Dictionary<string, int>();
     }
 
     public class ImportStatus

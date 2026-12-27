@@ -16,6 +16,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using OCM.Import.Providers.AFDC;
+using OCM.Import.Providers.India;
 
 namespace OCM.Import
 {
@@ -245,6 +246,17 @@ namespace OCM.Import
             if (_settings.ApiKeys.TryGetValue("nobil_no", out var nobil))
             {
                 providers.Add(new ImportProvider_NobilDotNo(nobil));
+            }
+
+            // India: BEE national list of public charging stations. Only registered once an admin has created its
+            // DataProvider record (with licence and attribution) and configured that ID, see Import/Data/India/README.md
+            if (_settings.IndiaBEE?.DataProviderId > 0)
+            {
+                providers.Add(new ImportProvider_IndiaBEE(_settings.IndiaBEE.DataProviderId.Value, _settings.IndiaBEE.SourceUrl)
+                {
+                    OperatorMappings = _settings.IndiaBEE.OperatorMappings,
+                    IsProductionReady = _settings.IndiaBEE.IsProductionReady
+                });
             }
 
             providers.Add(new ImportProvider_ICAEN());
@@ -1096,12 +1108,12 @@ namespace OCM.Import
                 var list = provider.Process(coreRefData);
                 resultReport.SourceItemCount = list.Count;
 
-                if (provider is ImportProvider_OCPI ocpiProvider)
+                if (provider is IImportProviderWithUnmappedOperators operatorReportingProvider)
                 {
                     // these locations still import, so without this nothing shows they are missing an operator
-                    resultReport.UnmappedOperators = ocpiProvider.GetPostProcessingUnmappedOperators() ?? new Dictionary<string, int>();
+                    resultReport.UnmappedOperators = operatorReportingProvider.GetPostProcessingUnmappedOperators() ?? new Dictionary<string, int>();
 
-                    var outcome = ocpiProvider.DefaultOperatorID.HasValue
+                    var outcome = provider is ImportProvider_OCPI ocpiProvider && ocpiProvider.DefaultOperatorID.HasValue
                         ? $"using default operator #{ocpiProvider.DefaultOperatorID}"
                         : "with no operator";
 
