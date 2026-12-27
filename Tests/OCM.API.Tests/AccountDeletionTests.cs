@@ -1,4 +1,5 @@
 using OCM.API.Common;
+using OCM.API.Common.Model;
 using System;
 using Xunit;
 
@@ -74,6 +75,30 @@ namespace OCM.API.Tests
             //API requests expect every user to have a session token, so it is replaced rather than cleared
             Assert.False(string.IsNullOrEmpty(user.CurrentSessionToken));
             Assert.NotEqual("token", user.CurrentSessionToken);
+        }
+
+        [Fact]
+        public void DeletedAccountCannotContribute()
+        {
+            Assert.True(UserManager.IsUserEditingBlocked(new User { ID = 123, IdentityProvider = UserManager.DeletedIdentityProvider }));
+        }
+
+        [Fact]
+        public void OnlyAdministratorsCanDeleteOtherUsers()
+        {
+            using var userManager = new UserManager();
+
+            Assert.Equal(AccountDeletionResult.NotDeleted, userManager.DeleteAccount(123, false, false, new User { ID = 1 }));
+        }
+
+        [Fact]
+        public void AdministratorsCannotDeleteTheirOwnAccountAsAnotherUser()
+        {
+            using var userManager = new UserManager();
+            var administrator = new User { ID = 123, Permissions = "[Administrator=true];" };
+
+            Assert.True(UserManager.IsUserAdministrator(administrator));
+            Assert.Equal(AccountDeletionResult.NotDeleted, userManager.DeleteAccount(123, false, false, administrator));
         }
 
         [Fact]

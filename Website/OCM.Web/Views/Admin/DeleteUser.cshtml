@@ -1,0 +1,37 @@
+@model OCM.Web.Models.AccountDeletionModel
+
+@{
+    ViewBag.Title = "Delete User";
+    var user = (OCM.API.Common.Model.User)ViewBag.UserToDelete;
+}
+
+<h1>Delete User</h1>
+
+<p>
+    This will permanently delete the account for <strong>@user.Username</strong>
+    @if (!String.IsNullOrEmpty(user.EmailAddress))
+    {
+        <text>(@user.EmailAddress)</text>
+    }:
+</p>
+<ul>
+    <li>If nothing on Open Charge Map refers to the account, the entire profile will be deleted.</li>
+    <li>Otherwise the account will be kept, with all personal details removed and the username changed to <strong>deleted_@(user.ID)</strong>.</li>
+    <li>Their subscriptions and authorized applications will be removed. Any API keys for applications they have registered will continue to work.</li>
+</ul>
+
+@if (OCM.API.Common.UserManager.IsUserAdministrator(user))
+{
+    <div class="alert alert-warning">This user is an administrator.</div>
+}
+
+@using (Html.BeginForm("DeleteUser", "Admin", new { id = user.ID }, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    @Html.Partial("_AccountDeletionOptions", Model)
+
+    <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Delete user</button>
+    <a href="@Url.Action("View", "Profile", new { id = user.ID })" class="btn btn-outline-secondary">Cancel</a>
+}

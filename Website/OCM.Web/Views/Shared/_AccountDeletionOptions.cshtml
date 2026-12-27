@@ -1,0 +1,30 @@
+@model OCM.Web.Models.AccountDeletionModel
+
+@if (Model.PhotoCount > 0 || Model.CommentCount > 0)
+{
+    <fieldset class="mb-3">
+        <legend class="h5">Optionally remove contributions</legend>
+
+        @if (Model.PhotoCount > 0)
+        {
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.RemovePhotos, new { @class = "form-check-input" })
+                <label class="form-check-label" for="@Html.IdFor(m => m.RemovePhotos)">@Html.DisplayNameFor(m => m.RemovePhotos) (@Model.PhotoCount)</label>
+            </div>
+        }
+
+        @if (Model.CommentCount > 0)
+        {
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.RemoveComments, new { @class = "form-check-input" })
+                <label class="form-check-label" for="@Html.IdFor(m => m.RemoveComments)">@Html.DisplayNameFor(m => m.RemoveComments) (@Model.CommentCount)</label>
+            </div>
+        }
+    </fieldset>
+}
+
+<div class="form-check mb-3">
+    @Html.CheckBoxFor(m => m.IsConfirmed, new { @class = "form-check-input" })
+    @Html.LabelFor(m => m.IsConfirmed, new { @class = "form-check-label" })
+    @Html.ValidationMessageFor(m => m.IsConfirmed, "", new { @class = "text-danger d-block" })
+</div>

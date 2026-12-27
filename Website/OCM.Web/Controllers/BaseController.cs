@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using OCM.API.Common;
 using OCM.Core.Settings;
+using OCM.Web.Models;
 using System;
+using System.Linq;
 
 namespace OCM.MVC.Controllers
 {
@@ -150,6 +152,38 @@ namespace OCM.MVC.Controllers
             ViewBag.EditingBlockedReason = UserManager.GetEditingBlockedReason(user);
 
             return View("EditingBlocked");
+        }
+
+        /// <summary>
+        /// Check that account deletion has been confirmed and is currently possible, adding any errors to the model state
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        protected bool ValidateAccountDeletion(AccountDeletionModel model)
+        {
+            if (!model.IsConfirmed)
+            {
+                ModelState.AddModelError(nameof(model.IsConfirmed), "Please confirm that you want to delete this account.");
+            }
+
+            if (IsReadOnlyMode)
+            {
+                ModelState.AddModelError("", "Accounts can't be deleted while the site is read-only. Please try again later.");
+            }
+
+            return ModelState.IsValid;
+        }
+
+        /// <summary>
+        /// Set the number of contributions which can optionally be removed when the given user's account is deleted
+        /// </summary>
+        /// <param name="model"></param>
+        /// <param name="userId"></param>
+        protected void SetContributionCounts(AccountDeletionModel model, int userId)
+        {
+            using var userManager = new UserManager();
+            model.PhotoCount = userManager.DataModel.MediaItems.Count(m => m.UserId == userId);
+            model.CommentCount = userManager.DataModel.UserComments.Count(c => c.UserId == userId);
         }
 
         /// <summary>

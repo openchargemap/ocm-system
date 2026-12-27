@@ -385,6 +385,65 @@ namespace OCM.MVC.Controllers
         }
 
         /// <summary>
+        /// Ask the administrator to confirm that they want to delete a user's account
+        /// </summary>
+        [Authorize(Roles = "Admin")]
+        public ActionResult DeleteUser(int id)
+        {
+            return DeleteUserView(id, new AccountDeletionModel());
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DeleteUser(int id, AccountDeletionModel model)
+        {
+            if (!ValidateAccountDeletion(model)) return DeleteUserView(id, model);
+
+            using var userManager = new UserManager();
+            var user = userManager.GetUser(id);
+            var administrator = userManager.GetUser((int)UserID);
+
+            //without an administrator the deletion would be treated as the user's own request
+            var result = administrator != null
+                ? userManager.DeleteAccount(id, model.RemovePhotos, model.RemoveComments, administrator)
+                : AccountDeletionResult.NotDeleted;
+
+            if (result == AccountDeletionResult.NotDeleted)
+            {
+                TempData["ErrorMessage"] = "This user can't be deleted.";
+                return RedirectToAction("Users");
+            }
+
+            _cache.Remove(EditorActivityCacheKey);
+
+            TempData["StatusMessage"] = result == AccountDeletionResult.Deleted
+                ? $"The account for {user.Username} has been deleted."
+                : $"Personal details for {user.Username} have been removed. The account is now named deleted_{id} because other records still refer to it.";
+
+            return RedirectToAction("Users");
+        }
+
+        private ActionResult DeleteUserView(int id, AccountDeletionModel model)
+        {
+            //administrators delete their own account from their profile, which also signs them out
+            if (id == UserID) return RedirectToAction("DeleteAccount", "Profile");
+
+            using var userManager = new UserManager();
+            var user = userManager.GetUser(id);
+
+            if (user == null || id == (int)StandardUsers.System)
+            {
+                TempData["ErrorMessage"] = "This user can't be deleted.";
+                return RedirectToAction("Users");
+            }
+
+            ViewBag.UserToDelete = user;
+            SetContributionCounts(model, id);
+
+            return View("DeleteUser", model);
+        }
+
+        /// <summary>
         /// Block or reinstate a users ability to contribute edits, comments and media. The block is held in the users permission metadata.
         /// </summary>
         [Authorize(Roles = "Admin")]
