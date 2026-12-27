@@ -1,7 +1,5 @@
 ﻿using OCM.Core.Data;
 using OCM.Core.Util;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -95,28 +93,6 @@ namespace OCM.API.Common
             }
         }
 
-        /// <summary>
-        /// Decodes the source image once and writes a copy per output, each scaled down to at most its max width (never scaled up).
-        /// </summary>
-        private async Task GenerateImageThumbnailsAsync(string sourceFile, params (string destFile, int maxWidth)[] outputs)
-        {
-            using (Image image = await Image.LoadAsync(sourceFile))
-            {
-                // apply any EXIF orientation (e.g. phone photos) to the pixels so width checks use the displayed dimensions
-                image.Mutate(ctx => ctx.AutoOrient());
-
-                foreach (var (destFile, maxWidth) in outputs)
-                {
-                    // height of 0 preserves the aspect ratio
-                    using (Image output = image.Width > maxWidth ? image.Clone(ctx => ctx.Resize(maxWidth, 0)) : image.Clone(ctx => { }))
-                    {
-                        // encoder is chosen from the file extension
-                        await output.SaveAsync(destFile);
-                    }
-                }
-            }
-        }
-
         public async Task<string[]> UploadPOIImageToStorage(string tempFolder, string sourceImageFile, Model.ChargePoint poi)
         {
             string extension = sourceImageFile.Substring(sourceImageFile.LastIndexOf('.'), sourceImageFile.Length - sourceImageFile.LastIndexOf('.')).ToLower();
@@ -145,7 +121,7 @@ namespace OCM.API.Common
                 try
                 {
                     //generate thumbnail max 100 wide, medium max 400 wide, and resize original max 2048
-                    await GenerateImageThumbnailsAsync(sourceImageFile,
+                    await ImageResizer.ResizeAsync(sourceImageFile,
                         (Path.Join(tempFolder, thumbFileName), 100),
                         (Path.Join(tempFolder, mediumFileName), 400),
                         (Path.Join(tempFolder, largeFileName), 2048));
@@ -333,7 +309,7 @@ namespace OCM.API.Common
                 string thumbFilePath = Path.Combine(tempFolderPath, thumbFileName);
                 string mediumFilePath = Path.Combine(tempFolderPath, mediumFileName);
 
-                await GenerateImageThumbnailsAsync(tempOriginalFile, (thumbFilePath, 100), (mediumFilePath, 400));
+                await ImageResizer.ResizeAsync(tempOriginalFile, (thumbFilePath, 100), (mediumFilePath, 400));
 
                 // Upload to storage
                 var storage = new StorageManager();
