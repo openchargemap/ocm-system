@@ -52,6 +52,13 @@ namespace OCM.MVC.Controllers
                 userManager.AssignNewSessionToken((int)UserID);
             }
 
+            ClearSignIn();
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        private void ClearSignIn()
+        {
             //clear cookies
             foreach (var cookieKey in Request.Cookies.Keys)
             {
@@ -60,8 +67,63 @@ namespace OCM.MVC.Controllers
 
             //clear session
             Session.Clear();
+        }
 
-            return RedirectToAction("Index", "Home");
+        /// <summary>
+        /// Ask the user to confirm that they want to delete their account
+        /// </summary>
+        [Authorize(Roles = "StandardUser")]
+        public ActionResult DeleteAccount()
+        {
+            return DeleteAccountView(new AccountDeletionModel());
+        }
+
+        [Authorize(Roles = "StandardUser"), HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DeleteAccount(AccountDeletionModel model)
+        {
+            if (!model.IsConfirmed)
+            {
+                ModelState.AddModelError(nameof(model.IsConfirmed), "Please confirm that you want to delete your account.");
+            }
+
+            if (IsReadOnlyMode)
+            {
+                ModelState.AddModelError("", "Accounts can't be deleted while the site is read-only. Please try again later.");
+            }
+
+            if (!ModelState.IsValid) return DeleteAccountView(model);
+
+            using var userManager = new UserManager();
+            var result = userManager.DeleteAccount((int)UserID, model.RemovePhotos, model.RemoveComments);
+
+            if (result == AccountDeletionResult.NotDeleted)
+            {
+                ModelState.AddModelError("", "This account can't be deleted.");
+                return DeleteAccountView(model);
+            }
+
+            ClearSignIn();
+
+            return RedirectToAction("AccountDeleted", new { anonymised = result == AccountDeletionResult.Anonymised });
+        }
+
+        private ActionResult DeleteAccountView(AccountDeletionModel model)
+        {
+            using (var userManager = new UserManager())
+            {
+                model.PhotoCount = userManager.DataModel.MediaItems.Count(m => m.UserId == UserID);
+                model.CommentCount = userManager.DataModel.UserComments.Count(c => c.UserId == UserID);
+            }
+
+            return View("DeleteAccount", model);
+        }
+
+        /// <summary>
+        /// Shown once the account has been deleted and the user has been signed out
+        /// </summary>
+        public ActionResult AccountDeleted(bool anonymised)
+        {
+            return View(anonymised);
         }
 
         [Authorize(Roles = "StandardUser")]
