@@ -18,6 +18,24 @@ namespace OCM.API.Common
         CountryLevel_Approver = 200
     }
 
+    public enum AccountDeletionResult
+    {
+        /// <summary>
+        /// The user does not exist, or is an account which can't be deleted
+        /// </summary>
+        NotDeleted,
+
+        /// <summary>
+        /// Nothing referred to the user, so their profile was deleted
+        /// </summary>
+        Deleted,
+
+        /// <summary>
+        /// The user has contributions which were kept, so their personal details were removed instead
+        /// </summary>
+        Anonymised
+    }
+
     public class UserManager : ManagerBase
     {
         /// <summary>
@@ -29,6 +47,11 @@ namespace OCM.API.Common
         /// Message presented to users (and API clients) when the account has been blocked from editing by an administrator
         /// </summary>
         public const string EditingBlockedMessage = "Your account is currently blocked from making edits or contributions to Open Charge Map. To discuss your intent and request that your edit permissions are reinstated please visit " + CommunityDiscussionURL;
+
+        /// <summary>
+        /// Identity provider set on accounts which have been anonymised. No login uses this provider, so the account can't be signed in to again.
+        /// </summary>
+        public const string DeletedIdentityProvider = "Deleted";
 
         public class PasswordNotSetException : Exception { }
 
@@ -360,6 +383,9 @@ namespace OCM.API.Common
                         var userData = dataModel.Users.First(u => u.Id == updatedProfile.ID);
                         if (userData != null)
                         {
+                            //a session left open elsewhere can't add personal details back to a deleted account
+                            if (userData.IdentityProvider == DeletedIdentityProvider && !allowAdminChanges) return false;
+
                             if (userData.IdentityProvider == "OCM" && String.IsNullOrWhiteSpace(updatedProfile.EmailAddress))
                             {
                                 //cannot proceed with update, email required as user name for login
@@ -420,6 +446,146 @@ namespace OCM.API.Common
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Delete a user's account at their own request. The profile is deleted if nothing else refers to the user, otherwise it is kept with all personal details removed.
+        /// </summary>
+        /// <param name="userId">user to delete</param>
+        /// <param name="removeMediaItems">also remove all photos the user has submitted</param>
+        /// <param name="removeComments">also remove all comments the user has submitted</param>
+        public AccountDeletionResult DeleteAccount(int userId, bool removeMediaItems, bool removeComments)
+        {
+            //the system user owns imports and system audit log entries
+            if (userId == (int)StandardUsers.System) return AccountDeletionResult.NotDeleted;
+
+            var result = AccountDeletionResult.NotDeleted;
+            int? affectedPOIId = null;
+
+            //either everything is applied or nothing is. The execution strategy may run this more than once, so it starts afresh each time.
+            dataModel.Database.CreateExecutionStrategy().Execute(() =>
+            {
+                dataModel.ChangeTracker.Clear();
+                using var transaction = dataModel.Database.BeginTransaction();
+
+                var user = dataModel.Users.FirstOrDefault(u => u.Id == userId);
+                if (user == null)
+                {
+                    result = AccountDeletionResult.NotDeleted;
+                    return;
+                }
+
+                //cached POIs include the name and profile image of contributors, so each one has to be refreshed even if the contributions are kept
+                var affectedPOIs = dataModel.ChargePoints.Where(p => p.UserComments.Any(c => c.UserId == userId) || p.MediaItems.Any(m => m.UserId == userId));
+                affectedPOIId = affectedPOIs.Select(p => (int?)p.Id).FirstOrDefault();
+                affectedPOIs.ExecuteUpdate(s => s.SetProperty(p => p.DateLastStatusUpdate, DateTime.UtcNow));
+
+                if (removeMediaItems) dataModel.MediaItems.Where(m => m.UserId == userId).ExecuteDelete();
+                if (removeComments) dataModel.UserComments.Where(c => c.UserId == userId).ExecuteDelete();
+
+                //account settings rather than contributions. Authorized applications include API keys which can submit changes as this user.
+                dataModel.UserSubscriptions.Where(s => s.UserId == userId).ExecuteDelete();
+                dataModel.RegisteredApplicationUsers.Where(r => r.UserId == userId).ExecuteDelete();
+
+                if (!IsUserReferenced(userId) && TryDeleteUser(user))
+                {
+                    result = AccountDeletionResult.Deleted;
+                }
+                else
+                {
+                    AnonymiseUser(user);
+                    dataModel.SaveChanges();
+
+                    //comments keep their own copy of the username
+                    var username = user.Username;
+                    dataModel.UserComments.Where(c => c.UserId == userId).ExecuteUpdate(s => s.SetProperty(c => c.UserName, username));
+
+                    result = AccountDeletionResult.Anonymised;
+                }
+
+                transaction.Commit();
+            });
+
+            if (result != AccountDeletionResult.NotDeleted)
+            {
+                //logged as the system user, an entry for the user would refer to the account being deleted
+                AuditLogManager.Log(null, AuditEventType.DeletedItem, "{EntityType:\"User\",EntityID:" + userId + "}",
+                    $"User deleted their account ({result}). Photos removed: {removeMediaItems}, comments removed: {removeComments}");
+
+                //refreshes every POI modified since the last refresh, not only the one given
+                if (affectedPOIId != null) _ = Task.Run(() => Core.Data.CacheManager.RefreshCachedPOI(affectedPOIId.Value));
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns true if any contribution, or other record which has to be kept, refers to the user
+        /// </summary>
+        private bool IsUserReferenced(int userId)
+        {
+            return dataModel.UserComments.Any(c => c.UserId == userId)
+                || dataModel.MediaItems.Any(m => m.UserId == userId)
+                || dataModel.EditQueueItems.Any(e => e.UserId == userId || e.ProcessedByUserId == userId)
+                || dataModel.EditQueueItemArchives.Any(e => e.UserId == userId || e.ProcessedByUserId == userId)
+                || dataModel.OperatorProposals.Any(p => p.SubmittedByUserId == userId || p.ReviewedByUserId == userId)
+                || dataModel.DataSharingAgreements.Any(a => a.UserId == userId)
+                || dataModel.RegisteredApplications.Any(a => a.UserId == userId)
+                || dataModel.UserChargingRequests.Any(r => r.UserId == userId)
+                || dataModel.Statistics.Any(s => s.UserId == userId)
+                || dataModel.AuditLogs.Any(a => a.UserId == userId);
+        }
+
+        /// <summary>
+        /// Delete the user, or return false if the database reports that something still refers to them
+        /// </summary>
+        private bool TryDeleteUser(Core.Data.User user)
+        {
+            const int constraintViolation = 547;
+
+            try
+            {
+                dataModel.Users.Remove(user);
+                dataModel.SaveChanges();
+                return true;
+            }
+            catch (DbUpdateException exp) when (exp.InnerException is Microsoft.Data.SqlClient.SqlException { Number: constraintViolation })
+            {
+                dataModel.Entry(user).State = EntityState.Unchanged;
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Remove all personal details from a user, and anything which would allow the account to be used again
+        /// </summary>
+        public static void AnonymiseUser(Core.Data.User user)
+        {
+            var anonymousName = "deleted_" + user.Id;
+
+            user.Username = anonymousName;
+            user.Identifier = anonymousName;
+            user.IdentityProvider = DeletedIdentityProvider;
+
+            //cleared rather than replaced, as notifications are sent to any address which is present
+            user.EmailAddress = null;
+            user.Profile = null;
+            user.Location = null;
+            user.WebsiteUrl = null;
+            user.Latitude = null;
+            user.Longitude = null;
+            user.SyncedSettings = null;
+            user.IsProfilePublic = false;
+            user.IsPublicChargingProvider = false;
+            user.IsEmergencyChargingProvider = false;
+
+            user.PasswordHash = null;
+            user.Apikey = null;
+            user.Permissions = null;
+            user.PermissionsRequested = null;
+
+            //existing API sessions are signed with the previous token
+            user.CurrentSessionToken = Guid.NewGuid().ToString();
         }
 
         /// <summary>

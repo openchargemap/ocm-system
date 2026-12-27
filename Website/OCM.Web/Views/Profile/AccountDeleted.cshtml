@@ -1,0 +1,20 @@
+@model bool
+
+@{
+    ViewBag.Title = "Account Deleted";
+}
+
+<h1>Your account has been deleted</h1>
+
+@if (Model)
+{
+    <p>Your personal details have been removed from your profile, and your remaining contributions are now shown under an anonymous name. You have been signed out.</p>
+}
+else
+{
+    <p>Your profile has been deleted and you have been signed out.</p>
+}
+
+<p>Thank you for having been part of Open Charge Map.</p>
+
+<a href="@Url.Action("Index", "Home")" class="btn btn-primary">Continue</a>
