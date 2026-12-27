@@ -6,6 +6,15 @@
 
 <h2>Users</h2>
 
+@if (TempData["StatusMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["StatusMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
 
 <form asp-action="Users" method="get">
     <div class="form-actions no-color">
@@ -109,6 +118,7 @@ Page @Model.PageIndex of @Model.TotalPages  - Total Results: @Model.TotalResults
             </td>
             <td>
                 @Html.ActionLink("Edit", "EditUser", new { id = item.ID })
+                @Html.ActionLink("Delete", "DeleteUser", new { id = item.ID })
             </td>
         </tr>
     }

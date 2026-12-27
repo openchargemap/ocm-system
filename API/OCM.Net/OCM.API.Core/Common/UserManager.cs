@@ -449,13 +449,17 @@ namespace OCM.API.Common
         }
 
         /// <summary>
-        /// Delete a user's account at their own request. The profile is deleted if nothing else refers to the user, otherwise it is kept with all personal details removed.
+        /// Delete a user's account, at their own request or by an administrator. The profile is deleted if nothing else refers to the user, otherwise it is kept with all personal details removed.
         /// </summary>
         /// <param name="userId">user to delete</param>
         /// <param name="removeMediaItems">also remove all photos the user has submitted</param>
         /// <param name="removeComments">also remove all comments the user has submitted</param>
-        public AccountDeletionResult DeleteAccount(int userId, bool removeMediaItems, bool removeComments)
+        /// <param name="administrator">administrator deleting the account, or null if the user is deleting their own</param>
+        public AccountDeletionResult DeleteAccount(int userId, bool removeMediaItems, bool removeComments, User administrator = null)
         {
+            //administrators delete their own account in the same way as any other user, which also signs them out
+            if (administrator != null && (!IsUserAdministrator(administrator) || administrator.ID == userId)) return AccountDeletionResult.NotDeleted;
+
             //the system user owns imports and system audit log entries
             if (userId == (int)StandardUsers.System) return AccountDeletionResult.NotDeleted;
 
@@ -508,9 +512,10 @@ namespace OCM.API.Common
 
             if (result != AccountDeletionResult.NotDeleted)
             {
-                //logged as the system user, an entry for the user would refer to the account being deleted
-                AuditLogManager.Log(null, AuditEventType.DeletedItem, "{EntityType:\"User\",EntityID:" + userId + "}",
-                    $"User deleted their account ({result}). Photos removed: {removeMediaItems}, comments removed: {removeComments}");
+                //logged as the system user if there is no administrator, an entry for the user would refer to the account being deleted
+                var description = administrator != null ? "Administrator deleted user account" : "User deleted their account";
+                AuditLogManager.Log(administrator, AuditEventType.DeletedItem, "{EntityType:\"User\",EntityID:" + userId + "}",
+                    $"{description} ({result}). Photos removed: {removeMediaItems}, comments removed: {removeComments}");
 
                 //refreshes every POI modified since the last refresh, not only the one given
                 if (affectedPOIId != null) _ = Task.Run(() => Core.Data.CacheManager.RefreshCachedPOI(affectedPOIId.Value));
@@ -686,13 +691,16 @@ namespace OCM.API.Common
         }
 
         /// <summary>
-        /// Returns true if an administrator has blocked this user from contributing edits, comments or media
+        /// Returns true if an administrator has blocked this user from contributing edits, comments or media, or if their account has been deleted
         /// </summary>
         /// <param name="user"></param>
         /// <returns></returns>
         public static bool IsUserEditingBlocked(User user)
         {
             if (user == null) return false;
+
+            //a session left open elsewhere can't be used to contribute as a deleted account
+            if (user.IdentityProvider == DeletedIdentityProvider) return true;
 
             return GetUserPermissions(user).IsEditingBlocked == true;
         }

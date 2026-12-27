@@ -43,6 +43,7 @@
             }
 
             <a class="btn btn-danger" href="@Url.Action("EditUser", "Admin", new { id=Model.ID})">Edit User Details</a>
+            <a class="btn btn-outline-danger mt-2 mb-3" href="@Url.Action("DeleteUser", "Admin", new { id=Model.ID})">Delete User</a>
 
             <h3>Edit Permissions</h3>
             @if (isEditingBlocked)

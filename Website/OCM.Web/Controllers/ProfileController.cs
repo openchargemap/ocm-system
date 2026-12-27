@@ -81,17 +81,7 @@ namespace OCM.MVC.Controllers
         [Authorize(Roles = "StandardUser"), HttpPost, ValidateAntiForgeryToken]
         public ActionResult DeleteAccount(AccountDeletionModel model)
         {
-            if (!model.IsConfirmed)
-            {
-                ModelState.AddModelError(nameof(model.IsConfirmed), "Please confirm that you want to delete your account.");
-            }
-
-            if (IsReadOnlyMode)
-            {
-                ModelState.AddModelError("", "Accounts can't be deleted while the site is read-only. Please try again later.");
-            }
-
-            if (!ModelState.IsValid) return DeleteAccountView(model);
+            if (!ValidateAccountDeletion(model)) return DeleteAccountView(model);
 
             using var userManager = new UserManager();
             var result = userManager.DeleteAccount((int)UserID, model.RemovePhotos, model.RemoveComments);
@@ -109,11 +99,7 @@ namespace OCM.MVC.Controllers
 
         private ActionResult DeleteAccountView(AccountDeletionModel model)
         {
-            using (var userManager = new UserManager())
-            {
-                model.PhotoCount = userManager.DataModel.MediaItems.Count(m => m.UserId == UserID);
-                model.CommentCount = userManager.DataModel.UserComments.Count(c => c.UserId == UserID);
-            }
+            SetContributionCounts(model, (int)UserID);
 
             return View("DeleteAccount", model);
         }
