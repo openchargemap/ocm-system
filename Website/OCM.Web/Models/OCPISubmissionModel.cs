@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using OCM.Import.Providers.OCPI;
 
 namespace OCM.Web.Models
 {
     /// <summary>
     /// Model for Step 1: User submits their OCPI feed details
     /// </summary>
-    public class OCPISubmitModel
+    public class OCPISubmitModel : IValidatableObject
     {
         [Required(ErrorMessage = "Company name is required")]
         [Display(Name = "Company Name")]
@@ -19,6 +20,7 @@ namespace OCM.Web.Models
 
         [Required(ErrorMessage = "Contact email is required")]
         [DataType(System.ComponentModel.DataAnnotations.DataType.EmailAddress)]
+        [EmailAddress(ErrorMessage = "Must be a valid email address")]
         [Display(Name = "Contact Email")]
         public string ContactEmail { get; set; }
 
@@ -52,6 +54,28 @@ namespace OCM.Web.Models
         [Range(typeof(bool), "true", "true", ErrorMessage = "You must agree to the open data license")]
         [Display(Name = "I agree to license this data for re-distribution under the CC0 license for open data.")]
         public bool AcceptedOpenDataLicense { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            var checks = new (string Error, string Field)[]
+            {
+                (OCPISubmissionRules.GetNameError("Company name", CompanyName), nameof(CompanyName)),
+                (OCPISubmissionRules.GetNameError("Representative name", RepresentativeName), nameof(RepresentativeName)),
+                (OCPISubmissionRules.GetContactEmailError(ContactEmail), nameof(ContactEmail)),
+                (OCPISubmissionRules.GetProviderNameError(ProviderName), nameof(ProviderName)),
+                (OCPISubmissionRules.GetFeedUrlError(LocationsEndpointUrl), nameof(LocationsEndpointUrl)),
+                (OCPISubmissionRules.GetWebsiteUrlError(WebsiteUrl), nameof(WebsiteUrl)),
+                (OCPISubmissionRules.GetAuthHeaderKeyError(AuthorizationHeaderKey), nameof(AuthorizationHeaderKey))
+            };
+
+            foreach (var check in checks)
+            {
+                if (check.Error != null)
+                {
+                    yield return new ValidationResult(check.Error, new[] { check.Field });
+                }
+            }
+        }
     }
 
     /// <summary>

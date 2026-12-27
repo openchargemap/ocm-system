@@ -8,6 +8,7 @@ using OCM.API.Common;
 using OCM.API.Common.Model;
 using OCM.API.Utils;
 using OCM.Core.Data;
+using OCM.Import.Misc;
 using OCM.Import.Providers.OCPI;
 using OCM.Web.Models;
 using OCM.Web.Services;
@@ -595,6 +596,16 @@ namespace OCM.MVC.Controllers
             if (review.DataProviderId.HasValue && review.DataProviderOcpiId.HasValue && review.DataProviderOcpiId.Value > 0 && review.DataProviderId.Value != review.DataProviderOcpiId.Value)
             {
                 ModelState.AddModelError(nameof(review.DataProviderOcpiId), "Configured OCPI data provider ID must match the linked data provider.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(review.ProviderName) && !ImportFilePath.IsSafeName(review.ProviderName))
+            {
+                ModelState.AddModelError(nameof(review.ProviderName), "Provider name is used in file names, so cannot contain a path or special characters.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(review.OutputNamePrefix) && !ImportFilePath.IsSafeName(review.OutputNamePrefix))
+            {
+                ModelState.AddModelError(nameof(review.OutputNamePrefix), "Output name prefix is used in file names, so cannot contain a path or special characters.");
             }
 
             // Approving an import must leave behind a credential verified working against the feed. Do this once

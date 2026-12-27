@@ -1047,7 +1047,7 @@ namespace OCM.Import
 
                 if (string.IsNullOrEmpty(p.InputPath))
                 {
-                    p.InputPath = Path.Combine(settings.DefaultDataPath, "cache_" + p.ProviderName + ".dat");
+                    p.InputPath = ImportFilePath.Build(settings.DefaultDataPath, "cache_" + p.ProviderName + ".dat");
                 }
 
                 if (settings.FetchLiveData && p.IsAutoRefreshed && !String.IsNullOrEmpty(p.AutoRefreshURL))
@@ -1226,14 +1226,14 @@ namespace OCM.Import
                     {
                         Log("Exporting CSV..");
                         //output csv
-                        p.ExportCSVFile(finalList, outputPath + p.OutputNamePrefix + ".csv");
+                        p.ExportCSVFile(finalList, ImportFilePath.Build(outputPath, p.OutputNamePrefix + ".csv"));
                     }
 
                     if (p.ExportType == ExportType.JSON)
                     {
                         Log("Exporting JSON..");
                         //output json
-                        p.ExportJSONFile(finalList, outputPath + "processed_" + p.OutputNamePrefix + ".json");
+                        p.ExportJSONFile(finalList, ImportFilePath.Build(outputPath, "processed_" + p.OutputNamePrefix + ".json"));
                     }
 
                     if (p.ExportType == ExportType.JSONAPI)
@@ -1246,7 +1246,7 @@ namespace OCM.Import
                         {
                             Log("Exporting JSON..");
                             //output json
-                            var fileName = outputPath + "processed_" + p.OutputNamePrefix + ".json";
+                            var fileName = ImportFilePath.Build(outputPath, "processed_" + p.OutputNamePrefix + ".json");
                             p.ExportJSONFile(finalList, fileName);
 
                             Log("Uploading JSON to API..");
