@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using OCM.Import.Misc;
 using OCM.Web.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 
@@ -17,6 +17,11 @@ namespace OCM.Web.Services
     {
         private readonly ILogger _logger;
         private static readonly string[] PreferredVersions = ["2.2.1", "2.2", "2.1.1"];
+
+        /// <summary>
+        /// Limits how much of a submitted feed is held in memory, as anyone signed in can request a validation
+        /// </summary>
+        private const int MaxResponseBytes = 100 * 1024 * 1024;
 
         public OCPIFeedValidator(ILogger logger = null)
         {
@@ -53,6 +58,12 @@ namespace OCM.Web.Services
                 if (!Uri.TryCreate(locationsEndpointUrl, UriKind.Absolute, out var uri))
                 {
                     result.Errors.Add("Invalid URL format");
+                    return result;
+                }
+
+                if (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
+                {
+                    result.Errors.Add("URL must use http or https");
                     return result;
                 }
 
@@ -113,14 +124,10 @@ namespace OCM.Web.Services
 
         private HttpClient CreateHttpClient()
         {
-            var handler = new HttpClientHandler
+            var httpClient = new HttpClient(PublicNetworkHttpHandler.Create())
             {
-                AutomaticDecompression = DecompressionMethods.All
-            };
-
-            var httpClient = new HttpClient(handler)
-            {
-                Timeout = TimeSpan.FromSeconds(30)
+                Timeout = TimeSpan.FromSeconds(30),
+                MaxResponseContentBufferSize = MaxResponseBytes
             };
             httpClient.DefaultRequestHeaders.Add("User-Agent", "openchargemap-OCPI-validator/1.0");
             httpClient.DefaultRequestHeaders.Add("Accept", "application/json; charset=utf-8");

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using OCM.Import.Misc;
 
 namespace OCM.Import.Providers.OCPI
 {
@@ -209,6 +210,15 @@ namespace OCM.Import.Providers.OCPI
             {
                 errors.Add("Provider configuration is missing ProviderName.");
             }
+            else if (!ImportFilePath.IsSafeName(config.ProviderName))
+            {
+                errors.Add("Provider configuration has an unsafe ProviderName, it is used in file names so cannot contain a path or special characters.");
+            }
+
+            if (!string.IsNullOrEmpty(config.OutputNamePrefix) && !ImportFilePath.IsSafeName(config.OutputNamePrefix))
+            {
+                errors.Add("Provider configuration has an unsafe OutputNamePrefix, it is used in file names so cannot contain a path or special characters.");
+            }
 
             if (config.DataProviderId <= 0)
             {
@@ -219,9 +229,10 @@ namespace OCM.Import.Providers.OCPI
             {
                 errors.Add("Provider configuration is missing LocationsEndpointUrl.");
             }
-            else if (!Uri.TryCreate(config.LocationsEndpointUrl, UriKind.Absolute, out _))
+            else if (!Uri.TryCreate(config.LocationsEndpointUrl, UriKind.Absolute, out var endpointUri)
+                || (endpointUri.Scheme != Uri.UriSchemeHttps && endpointUri.Scheme != Uri.UriSchemeHttp))
             {
-                errors.Add("Provider configuration has an invalid LocationsEndpointUrl, it must be an absolute URL.");
+                errors.Add("Provider configuration has an invalid LocationsEndpointUrl, it must be an absolute http or https URL.");
             }
 
             return errors;

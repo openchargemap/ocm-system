@@ -87,6 +87,7 @@
         <div class="mb-3">
             @Html.LabelFor(m => m.AuthorizationHeaderKey)
             @Html.TextBoxFor(m => m.AuthorizationHeaderKey, new { @class = "form-control", placeholder = "Authorization (default)" })
+            @Html.ValidationMessageFor(m => m.AuthorizationHeaderKey, "", new { @class = "text-danger" })
             <small class="form-text text-muted">Leave blank to use the standard "Authorization" header</small>
         </div>
 

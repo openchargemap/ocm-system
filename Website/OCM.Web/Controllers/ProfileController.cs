@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using OCM.API.Common;
 using OCM.API.Common.Model;
+using OCM.Import.Providers.OCPI;
 using OCM.Web.Models;
 using OCM.Web.Services;
 
@@ -503,6 +504,27 @@ namespace OCM.MVC.Controllers
                 return RedirectToAction("SubmitOCPI");
             }
 
+            // the feed can replace the submitted endpoint with one of its own, so the details are checked again here,
+            // and a feed which failed validation can't be submitted by skipping ahead to this step
+            var submissionErrors = new List<System.ComponentModel.DataAnnotations.ValidationResult>();
+            if (submitDetails == null
+                || validationResult?.IsValid != true
+                || !System.ComponentModel.DataAnnotations.Validator.TryValidateObject(
+                    submitDetails,
+                    new System.ComponentModel.DataAnnotations.ValidationContext(submitDetails),
+                    submissionErrors,
+                    validateAllProperties: true))
+            {
+                return View("OCPISubmissionResult", new OCPISubmissionResultModel
+                {
+                    IsSuccess = false,
+                    ProviderName = submitDetails?.ProviderName,
+                    Message = submissionErrors.Any()
+                        ? string.Join(" ", submissionErrors.Select(e => e.ErrorMessage))
+                        : "The OCPI feed has to be validated successfully before it can be submitted."
+                });
+            }
+
             if (!ModelState.IsValid)
             {
                 var confirmModel = new OCPIConfirmModel
@@ -530,9 +552,7 @@ namespace OCM.MVC.Controllers
                 LocationsEndpointUrl = submitDetails.LocationsEndpointUrl,
                 AuthHeaderKey = submitDetails.AuthorizationHeaderKey,
                 AuthHeaderValuePrefix = submitDetails.AuthorizationHeaderValuePrefix,
-                CredentialKey = !string.IsNullOrEmpty(submitDetails.AuthorizationHeaderValue)
-                    ? $"OCPI-{submitDetails.ProviderName.ToUpper().Replace(" ", "-")}"
-                    : (string)null,
+                CredentialKey = (string)null, // set below, as it includes the agreement ID
                 DefaultOperatorId = defaultOperatorId,
                 IsAutoRefreshed = true,
                 IsProductionReady = false, // pending admin approval
@@ -587,6 +607,13 @@ namespace OCM.MVC.Controllers
                 // the config can only name its provider once the provider exists, and it cannot be imported without it
                 var storedConfig = Newtonsoft.Json.Linq.JObject.FromObject(providerConfig);
                 storedConfig["DataProviderId"] = dataProvider.ID;
+
+                if (!string.IsNullOrWhiteSpace(submitDetails.AuthorizationHeaderValue))
+                {
+                    // including the agreement ID means a submission can't name the stored credential of another provider
+                    storedConfig["CredentialKey"] = OCPICredentialNaming.BuildCredentialKey($"{submitDetails.ProviderName} {agreement.ID}");
+                }
+
                 dpManager.UpdateImportConfig(dataProvider.ID, storedConfig.ToString(Formatting.Indented));
 
                 return View("OCPISubmissionResult", new OCPISubmissionResultModel

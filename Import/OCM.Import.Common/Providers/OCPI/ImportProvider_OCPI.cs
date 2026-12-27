@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using OCM.API.Common.Model;
 using OCM.API.Common.Model.OCPI;
+using OCM.Import.Misc;
 
 namespace OCM.Import.Providers.OCPI
 {
@@ -295,12 +296,7 @@ namespace OCM.Import.Providers.OCPI
         {
             try
             {
-                var handler = new HttpClientHandler()
-                {
-                    AutomaticDecompression = DecompressionMethods.All
-                };
-
-                using (var httpClient = new HttpClient(handler))
+                using (var httpClient = new HttpClient(PublicNetworkHttpHandler.Create()))
                 {
                     if (!string.IsNullOrEmpty(_authHeaderValue))
                     {

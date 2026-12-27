@@ -462,6 +462,15 @@ namespace OCM.Web.Services
                     throw new InvalidOperationException("The IMPORT-ocm-system credential is not configured for web imports.");
                 }
 
+                // until an import is approved its credential name is only what was submitted, and could match the
+                // stored credential of another provider, so the submitted credential is always the one sent
+                if (dataProvider?.IsApprovedImport != true
+                    && !string.IsNullOrWhiteSpace(agreement.Credentials)
+                    && importProvider is ImportProvider_OCPI { CredentialKey: { Length: > 0 } submittedCredentialKey })
+                {
+                    credentials[submittedCredentialKey] = agreement.Credentials.Trim();
+                }
+
                 var importManager = new ImportManager(importSettings, systemApiKey, jobLogger);
                 var importReport = await importManager.PerformImportProcessingWithReport(
                     new ImportProcessSettings
