@@ -50,6 +50,9 @@ namespace OCM.API.Common.Model
         [Range(0, 500)]
         public int? NumberOfPoints { get; set; }
 
+        [DisplayName("Parking")]
+        public Parking Parking { get; set; }
+
         [DisplayName("General Comments"), DataType(System.ComponentModel.DataAnnotations.DataType.MultilineText)]
         public string GeneralComments { get; set; }
 
@@ -99,6 +102,7 @@ namespace OCM.API.Common.Model
             AddressInfo = poi.AddressInfo;
             Connections = poi.Connections;
             NumberOfPoints = poi.NumberOfPoints;
+            Parking = poi.Parking;
             GeneralComments = poi.GeneralComments;
             DatePlanned = poi.DatePlanned;
             DateLastConfirmed = poi.DateLastConfirmed;
