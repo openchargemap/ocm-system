@@ -25,6 +25,8 @@ namespace OCM.API.Common.Model
     /// <summary>
     /// Summary of the parking spaces at a POI, based on the OCPI 2.3.0 Parking object. Any null value means unknown.
     /// Describes the spaces rather than the chargers, e.g. whether a vehicle towing a trailer can pull through without reversing
+    /// The values describe one real space, so they belong together: the longest drive-through space, or the longest space
+    /// if none is drive-through. NumberOfDriveThroughSpaces counts the whole site
     /// </summary>
     public class Parking
     {
