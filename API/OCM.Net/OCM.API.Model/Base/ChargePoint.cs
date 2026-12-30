@@ -50,6 +50,12 @@ namespace OCM.API.Common.Model
         [Range(0, 500)]
         public int? NumberOfPoints { get; set; }
 
+        /// <summary>
+        /// OCPI Location.parking_type value describing the type of parking location, or null if unknown
+        /// </summary>
+        [DisplayName("Parking Type")]
+        public string ParkingType { get; set; }
+
         [DisplayName("General Comments"), DataType(System.ComponentModel.DataAnnotations.DataType.MultilineText)]
         public string GeneralComments { get; set; }
 
@@ -99,6 +105,7 @@ namespace OCM.API.Common.Model
             AddressInfo = poi.AddressInfo;
             Connections = poi.Connections;
             NumberOfPoints = poi.NumberOfPoints;
+            ParkingType = poi.ParkingType;
             GeneralComments = poi.GeneralComments;
             DatePlanned = poi.DatePlanned;
             DateLastConfirmed = poi.DateLastConfirmed;

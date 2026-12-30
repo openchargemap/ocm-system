@@ -34,6 +34,7 @@ namespace OCM.Core.Data
         public int? SubmissionStatusTypeId { get; set; }
         public string UsageCost { get; set; }
         public short? LevelOfDetail { get; set; }
+        public string ParkingType { get; set; }
 
         public virtual AddressInfo AddressInfo { get; set; }
         public virtual DataProvider DataProvider { get; set; }

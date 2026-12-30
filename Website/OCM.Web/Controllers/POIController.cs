@@ -591,6 +591,12 @@ namespace OCM.MVC.Controllers
                 poi.SubmissionStatusTypeID = null;
             }
 
+            //an empty dropdown value means explicitly clear the parking type, whereas an omitted value keeps it
+            if (Request.HasFormContentType && Request.Form.ContainsKey("ParkingType"))
+            {
+                poi.ParkingType = Request.Form["ParkingType"].ToString();
+            }
+
             if (poi.Connections != null)
             {
                 foreach (var connection in poi.Connections)

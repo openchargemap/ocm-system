@@ -104,6 +104,7 @@ namespace OCM.API.Common.Model.OCPI
                         DataProvidersReference = i.Id,
                         DataProviderID = dataProviderId,
                         UsageTypeID = (int)StandardUsageTypes.Public_MembershipRequired,
+                        ParkingType = i.Parking_type?.ToString(),
                         AddressInfo = new AddressInfo
                         {
                             Title = i.Name ?? i.Address,
@@ -291,6 +292,7 @@ namespace OCM.API.Common.Model.OCPI
                     State = i.AddressInfo.StateOrProvince,
                     Name = i.AddressInfo.Title,
                     Directions = !string.IsNullOrEmpty(i.AddressInfo.AccessComments) ? new DisplayText[] { new DisplayText { Text = i.AddressInfo.AccessComments } } : null,
+                    Parking_type = ToOCPIParkingType(i.ParkingType),
                     Evses = new List<Evse>()
                 };
 
@@ -318,6 +320,13 @@ namespace OCM.API.Common.Model.OCPI
 
                 yield return poi;
             }
+        }
+
+        private static LocationParking_type? ToOCPIParkingType(string parkingType)
+        {
+            if (String.IsNullOrWhiteSpace(parkingType)) return null;
+
+            return Enum.TryParse<LocationParking_type>(parkingType, true, out var parsed) ? parsed : (LocationParking_type?)null;
         }
 
         private static ConnectorPower_type MapOCPIPowerTypeFromOCM(int? currentTypeID)

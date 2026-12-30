@@ -1,6 +1,7 @@
 ﻿using OCM.API.Common.Model;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OCM.API.Common
 {
@@ -93,6 +94,12 @@ namespace OCM.API.Common
          public bool? HasMedia { get; set; }
         public bool? HasComment { get; set; }
         public bool? HasCheckins { get; set; }
+
+        /// <summary>
+        /// OCPI Location.parking_type values to filter by, e.g. PARKING_LOT or ON_STREET
+        /// </summary>
+        public string[] ParkingTypes { get; set; }
+
         /// <summary>
         /// list of (lat,lng) points to search along (route etc)
         /// </summary>
@@ -229,6 +236,7 @@ namespace OCM.API.Common
             if (!String.IsNullOrEmpty(requestParams["hasmedia"])) settings.HasMedia = ParseBoolNullable(requestParams["hasmedia"]);
             if (!String.IsNullOrEmpty(requestParams["hascomment"])) settings.HasComment = ParseBoolNullable(requestParams["hascomment"]);
             if (!String.IsNullOrEmpty(requestParams["hascheckins"])) settings.HasCheckins = ParseBoolNullable(requestParams["hascheckins"]);
+            if (!String.IsNullOrEmpty(requestParams["parkingtype"])) settings.ParkingTypes = ParseParkingTypes(requestParams["parkingtype"]);
             if (!String.IsNullOrEmpty(requestParams["dataprovidername"])) settings.DataProviderName = ParseString(requestParams["dataprovidername"]);
             if (!String.IsNullOrEmpty(requestParams["locationtitle"])) settings.LocationTitle = ParseString(requestParams["locationtitle"]);
             if (!String.IsNullOrEmpty(requestParams["address"])) settings.Address = ParseString(requestParams["address"]);
@@ -303,6 +311,21 @@ namespace OCM.API.Common
             }
         }
 
+        private string[] ParseParkingTypes(string value)
+        {
+            var parsed = ParseStringList(value);
+
+            if (parsed == null) return null;
+
+            var parkingTypes = parsed
+                .Select(v => LocationParkingTypes.TryNormalize(v, out var normalized) ? normalized : null)
+                .Where(v => v != null)
+                .Distinct()
+                .ToArray();
+
+            return parkingTypes.Length > 0 ? parkingTypes : null;
+        }
+
         /// <summary>
         /// Uses the search filters to create a simple cache key for the returned output
         /// </summary>
@@ -344,6 +367,7 @@ namespace OCM.API.Common
                 if (HasMedia != null) key += ":hasmedia:" + HasMedia.ToString();
                 if (HasComment != null) key += ":hascomment:" + HasComment.ToString();
                 if (HasCheckins != null) key += ":hascheckins:" + HasCheckins.ToString();
+                if (ParkingTypes?.Any() == true) key += ":parkingtype:" + String.Join(",", ParkingTypes);
                 if (Polyline != null) key += ":polyline:" + Polyline.GetHashCode().ToString();
                 if (Polygon != null) key += ":polygon:" + Polygon.GetHashCode().ToString();
                 if (BoundingBox != null) key += ":boundingbox:" + BoundingBox.GetHashCode().ToString();
