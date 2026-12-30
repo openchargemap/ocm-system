@@ -65,6 +65,23 @@
                     </div>
                 </div>
             </div>
+            <div class="col-sm-4">
+                <div class="mb-3" data-editormode="core">
+                    <div>
+                        @Html.LabelFor(model => model.ParkingType, new { @class = "form-label" })
+                    </div>
+                    <div>
+                        <select id="ParkingType" name="ParkingType" class="form-select">
+                            <option value="" selected="@(string.IsNullOrWhiteSpace(Model.ParkingType) ? "selected" : null)">Unknown / not specified</option>
+                            @foreach (var parkingType in OCM.API.Common.Model.LocationParkingTypes.AllowedValues)
+                            {
+                                <option value="@parkingType" selected="@(Model.ParkingType == parkingType ? "selected" : null)">@OCM.API.Common.Model.LocationParkingTypes.GetDisplayName(parkingType)</option>
+                            }
+                        </select>
+                        @Html.ValidationMessageFor(model => model.ParkingType)
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="mb-3" data-editormode="core">

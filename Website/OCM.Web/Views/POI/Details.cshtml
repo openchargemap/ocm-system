@@ -181,6 +181,11 @@ else
                                                             <dt data-localize="ocm.details.usageCost">Usage Cost</dt>
                                                             <dd>@Html.DisplayFor(m => m.POI.UsageCost)</dd>
                                                         }
+                                                        @if (!string.IsNullOrEmpty(Model.POI.ParkingType))
+                                                        {
+                                                            <dt>Parking Type</dt>
+                                                            <dd>@OCM.API.Common.Model.LocationParkingTypes.GetDisplayName(Model.POI.ParkingType)</dd>
+                                                        }
                                                         @if (Model.POI.StatusType != null)
                                                         {
                                                             <dt data-localize="ocm.details.operationalStatus">Operational Status</dt>

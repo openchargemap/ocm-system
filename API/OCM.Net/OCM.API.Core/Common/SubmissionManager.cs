@@ -149,6 +149,8 @@ namespace OCM.API.Common
                     return new ValidationResult { IsValid = false, Message = "Update failed basic validation" };
                 }
 
+                bool isParkingTypeSupplied = updatedPOI.ParkingType != null;
+
                 //convert to DB version of POI and back so that properties are fully populated
                 using (var refDataManager = new ReferenceDataManager())
                 {
@@ -164,6 +166,9 @@ namespace OCM.API.Common
                 {
                     //get json snapshot of current cp data to store as 'previous'
                     oldPOI = await poiManager.Get(updatedPOI.ID);
+
+                    //an explicitly supplied empty parking type clears the stored value, which would otherwise be preserved as null
+                    if (isParkingTypeSupplied && updatedPOI.ParkingType == null && oldPOI?.ParkingType != null) updatedPOI.ParkingType = "";
                 }
 
                 //for an update the user must be able to edit the existing POI as well as the submitted version, otherwise an editor for one country could edit any POI by submitting it with their own country

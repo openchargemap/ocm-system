@@ -114,6 +114,7 @@ namespace OCM.API.Common
             poi.DateLastStatusUpdate = null;
 
             poi.DatePlanned = null;
+            poi.ParkingType = null;
             poi.UUID = null;
 
             foreach (var conn in poi.Connections)
@@ -345,6 +346,11 @@ namespace OCM.API.Common
             if (filter.LevelIDs?.Any() == true)
             {
                 poiList = poiList.Where(c => c.ConnectionInfos.Any(conn => conn.LevelTypeId != null && filter.LevelIDs.Contains((int)conn.LevelTypeId)));
+            }
+
+            if (filter.ParkingTypes?.Any() == true)
+            {
+                poiList = poiList.Where(c => c.ParkingType != null && filter.ParkingTypes.Contains(c.ParkingType));
             }
 
             if (filter.HasMedia != null)
@@ -750,6 +756,11 @@ namespace OCM.API.Common
                 return new ValidationResult { IsValid = false, Message = "Access Comments field is too long. Max length 2048 characters", Item = cp };
             }
 
+            if (!String.IsNullOrWhiteSpace(cp.ParkingType) && !LocationParkingTypes.TryNormalize(cp.ParkingType, out _))
+            {
+                return new ValidationResult { IsValid = false, Message = "Unknown Parking Type Specified:" + cp.ParkingType, Item = cp };
+            }
+
             //otherwise, looks basically valid
             return new ValidationResult { IsValid = true, Message = "Passed basic validation", Item = cp };
         }
@@ -1058,6 +1069,16 @@ namespace OCM.API.Common
             dataPOI.GeneralComments = simplePOI.GeneralComments;
             dataPOI.DatePlanned = simplePOI.DatePlanned;
             dataPOI.UsageCost = simplePOI.UsageCost;
+
+            //null means the client did not supply a value, so keep any stored value; empty clears it
+            if (simplePOI.ParkingType != null)
+            {
+                if (!LocationParkingTypes.TryNormalize(simplePOI.ParkingType, out var parkingType))
+                {
+                    throw new OCMAPIException("Unknown Parking Type Specified:" + simplePOI.ParkingType);
+                }
+                dataPOI.ParkingType = parkingType;
+            }
 
             if (simplePOI.DateLastStatusUpdate != null)
             {

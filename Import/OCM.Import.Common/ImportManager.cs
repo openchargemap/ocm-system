@@ -941,6 +941,7 @@ namespace OCM.Import
                 destItem.StatusType = sourceItem.StatusType;
                 destItem.StatusTypeID = sourceItem.StatusTypeID;
                 destItem.NumberOfPoints = sourceItem.NumberOfPoints;
+                if (!String.IsNullOrEmpty(sourceItem.ParkingType)) destItem.ParkingType = sourceItem.ParkingType;
                 destItem.GeneralComments = sourceItem.GeneralComments;
                 destItem.DateLastConfirmed = sourceItem.DateLastConfirmed;
                 //destItem.DateLastStatusUpdate = sourceItem.DateLastStatusUpdate;
